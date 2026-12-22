@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moteur à induction : simulateur universel à partir de la plaque signalétique</title>
+<style>
+  :root { --p:#1f6fd1; --qm:#c2410c; --qf:#f59e0b; --s:#15803d; --hp:#1d4ed8; --kw:#16a34a; --eta:#0f766e; --t:#be123c; --i:#7c3aed; --ink:#1f2937; --mute:#6b7280; --line:#d1d5db; --warn:#b45309; --err:#b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--ink); background:#f6f7f9; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 20px 16px 28px; }
+  h1 { font-size: 21px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  .sub { color:var(--mute); font-size: 14px; margin-bottom: 14px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+  .form { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px 14px; }
+  @media (max-width: 820px) { .form { grid-template-columns: 1fr 1fr; } }
+  .form label { display:block; font-size:12.5px; color:var(--mute); margin-bottom:3px; }
+  .form input { width:100%; font: inherit; font-size:15px; padding:5px 7px; border:1px solid var(--line); border-radius:6px; }
+  .form input:disabled { background:#f3f4f6; color:#9ca3af; }
+  .chk { font-size:13px; color:var(--ink); margin-top:4px; display:flex; gap:6px; align-items:center; }
+  .chk input { width:auto; }
+  .ctrl { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .ctrl label { font-weight:bold; font-size:15px; }
+  input[type=range] { flex:1; min-width:240px; accent-color: var(--p); height: 28px; }
+  .load { font-size:22px; font-weight:bold; min-width:86px; text-align:right; }
+  .grid { display:grid; grid-template-columns: 1.3fr 1fr; gap:14px; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  @media (max-width: 820px) { .grid, .grid2 { grid-template-columns: 1fr; } }
+  svg { width:100%; height:auto; display:block; }
+  .calc { font-size:14.5px; line-height:1.75; }
+  .calc div.l { white-space: nowrap; overflow-x:auto; }
+  i { font-style: italic; }
+  sub { font-size: 72%; font-style: normal; }
+  .note { font-size:13px; color:var(--mute); line-height:1.5; }
+  .legend span { display:inline-block; margin-right:14px; font-size:13.5px; }
+  .sw { display:inline-block; width:14px; height:4px; vertical-align:middle; margin-right:5px; border-radius:2px; }
+  .big { font-size:24px; font-weight:bold; }
+  .kpis { display:flex; gap:20px; flex-wrap:wrap; margin-top:4px; }
+  .kpis div { min-width:110px; }
+  .lab { color:var(--mute); font-size:12.5px; }
+  .btns button { font: inherit; font-size:13px; padding:5px 10px; margin:4px 6px 0 0; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; }
+  .btns button:hover, .btns button.on { border-color: var(--p); }
+  .btns button.on { background:#eef4fd; }
+  .btns .grp { font-size:12px; font-weight:bold; color:var(--mute); margin:10px 0 0; }
+  hr { border:none; border-top:1px solid var(--line); margin:10px 0; }
+  #msg { font-size:13.5px; line-height:1.6; }
+  #msg .w { color:var(--warn); } #msg .e { color:var(--err); font-weight:bold; } #msg .ok { color:var(--s); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Moteur à induction : simulateur universel à partir de la plaque signalétique</h1>
+  <div class="sub">Entrez les valeurs de la plaque de votre moteur et son courant à vide, puis faites varier la charge de l'arbre de la marche à vide à 125 % de la pleine charge. Les boutons ci-dessous chargent treize moteurs réels dont la fiche de performance ou le rapport d'essai est publié : la première rangée réunit les moteurs des exemples du cours 4, la deuxième d'autres moteurs, tous à 4 pôles, qui ont servi à vérifier le simulateur de 5 à 300 HP. Les valeurs de la fiche (○) permettent de juger la précision du simulateur.</div>
+
+  <div class="card">
+    <h2>1. La plaque signalétique et le courant à vide</h2>
+    <div class="btns" id="presets"></div>
+    <hr>
+    <div class="form">
+      <div><label for="hp">Puissance (HP)</label><input id="hp" type="number" step="any" min="1"></div>
+      <div><label for="u">Tension de plaque <i>U</i> (V)</label><input id="u" type="number" step="any" min="100"></div>
+      <div><label for="in">Courant de plaque <i>I</i> (A)</label><input id="in" type="number" step="any" min="0.1"></div>
+      <div><label for="rpm">Vitesse de plaque <i>n</i> (tr/min)</label><input id="rpm" type="number" step="any" min="100"></div>
+      <div><label for="pf">Facteur de puissance de plaque (%)</label><input id="pf" type="number" step="any" min="10" max="100"></div>
+      <div><label for="eff">Rendement de plaque (%)</label><input id="eff" type="number" step="any" min="50" max="99.9"></div>
+      <div><label for="i0">Courant à vide <i>I</i><sub>0</sub> (A)</label><input id="i0" type="number" step="any" min="0.1">
+        <div class="chk" id="i0note"></div></div>
+      <div><label for="p0">Pertes à vide <i>P</i><sub>0</sub> (kW)</label><input id="p0" type="number" step="any" min="0">
+        <div class="chk" id="p0note"></div></div>
+      <div><label for="tmax">Couple maximal (lb-ft), facultatif</label><input id="tmax" type="number" step="any" min="0" placeholder="fiche du fabricant"></div>
+      <div><label>Fréquence</label><input value="60 Hz" disabled></div>
+    </div>
+    <hr>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctrl">
+      <label for="x">Taux de charge de l'arbre</label>
+      <input id="x" type="range" min="0" max="125" step="1" value="50" aria-label="Taux de charge de l'arbre en pour cent">
+      <div class="load" id="xl">50 %</div>
+    </div>
+    <div class="btns" id="loads">
+      <button data-v="0">À vide</button><button data-v="25">25 %</button><button data-v="50">50 %</button><button data-v="75">75 %</button><button data-v="100">Pleine charge</button><button data-v="125">125 %</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Côté réseau : triangle des puissances</h2>
+      <svg id="tri" viewBox="0 0 560 350" role="img" aria-label="Triangle des puissances"></svg>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--p)"></i><i>P</i> active absorbée</span>
+        <span><i class="sw" style="background:var(--qm)"></i><i>Q</i><sub>m</sub> magnétisante</span>
+        <span><i class="sw" style="background:var(--qf)"></i><i>Q</i><sub>f</sub> fuites</span>
+        <span><i class="sw" style="background:var(--s)"></i><i>S</i> apparente</span>
+      </div>
+    </div>
+    <div class="card calc">
+      <div class="kpis">
+        <div><div class="lab">Facteur de puissance</div><div class="big" id="pfo">—</div></div>
+        <div><div class="lab">Courant de ligne</div><div class="big" id="ib">—</div></div>
+      </div>
+      <hr>
+      <div class="l" id="e1"></div><div class="l" id="e2"></div><div class="l" id="e3"></div><div class="l" id="e4"></div><div class="l" id="e5"></div><div class="l" id="e6"></div><div class="l" id="e7"></div><div class="l" id="e8"></div>
+    </div>
+  </div>
+
+  <div class="card calc">
+    <h2>Côté arbre : puissance mécanique, HP et couple</h2>
+    <div class="kpis">
+      <div><div class="lab">Puissance à l'arbre</div><div class="big" id="pk" style="color:var(--kw)">—</div></div>
+      <div><div class="lab">En horse-power</div><div class="big" id="ph" style="color:var(--hp)">—</div></div>
+      <div><div class="lab">Vitesse</div><div class="big" id="nb">—</div></div>
+      <div><div class="lab">Couple</div><div class="big" id="tb" style="color:var(--t)">—</div></div>
+      <div><div class="lab">Rendement</div><div class="big" id="eb" style="color:var(--eta)">—</div></div>
+    </div>
+    <hr>
+    <div class="l" id="m1"></div><div class="l" id="m2"></div><div class="l" id="m3"></div><div class="l" id="m4"></div><div class="l" id="m9"></div><div class="l" id="m10"></div><div class="l" id="m5"></div><div class="l" id="m6"></div><div class="l" id="m11"></div><div class="l" id="m8"></div><div class="l" id="m7"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Courant de ligne selon la charge</h2>
+      <svg id="g5" viewBox="0 0 460 260" role="img" aria-label="Courant de ligne selon la charge"></svg>
+      <div class="legend"><span>Courbe : simulateur ; ○ : fiche du fabricant</span></div>
+    </div>
+    <div class="card">
+      <h2>Facteur de puissance selon la charge</h2>
+      <svg id="g3" viewBox="0 0 460 260" role="img" aria-label="Facteur de puissance selon la charge"></svg>
+      <div class="legend"><span>Courbe : simulateur ; ○ : fiche du fabricant</span></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Rendement selon la charge</h2>
+      <svg id="g4" viewBox="0 0 460 260" role="img" aria-label="Rendement selon la charge"></svg>
+      <div class="legend"><span>Courbe : simulateur ; ○ : fiche du fabricant</span></div>
+    </div>
+    <div class="card">
+      <h2>Couple à l'arbre</h2>
+      <svg id="g2" viewBox="0 0 460 260" role="img" aria-label="Couple à l'arbre selon la charge"></svg>
+      <div class="legend"><span><i class="sw" style="background:var(--t)"></i>couple (N·m)</span></div>
+      <div class="note" id="g2note"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Puissance à l'arbre : kW et HP</h2>
+      <svg id="g1" viewBox="0 0 460 260" role="img" aria-label="Puissance à l'arbre en kW et en HP selon la charge"></svg>
+      <div class="legend"><span style="color:var(--kw)"><b>Axe de gauche : kW</b></span><span style="color:var(--hp)"><b>Axe de droite : HP</b></span><span>Une seule courbe : la même puissance lue dans deux unités (1 HP = 0,746 kW).</span></div>
+    </div>
+    <div class="card note" id="lecture"></div>
+  </div>
+
+  <div class="card note">
+    <b>Ce que fait le simulateur.</b> C'est le simulateur du cours 4 : il calcule toutes les grandeurs d'un moteur à induction triphasé à partir des valeurs de sa plaque, que vous les preniez dans les boutons ou que vous les entriez vous-même. À pleine charge, la plaque donne la puissance absorbée <i>P</i> = <i>P</i><sub>méca</sub> / η et la puissance apparente <i>S</i> = √3 × <i>U</i> × <i>I</i> / 1 000, donc la puissance réactive <i>Q</i> = √(<i>S</i>² − <i>P</i>²). À vide, le courant à vide donne <i>S</i><sub>0</sub> = √3 × <i>U</i> × <i>I</i><sub>0</sub> / 1 000 et la puissance réactive à vide <i>Q</i><sub>0</sub> = √(<i>S</i><sub>0</sub>² − <i>P</i><sub>0</sub>²). La puissance réactive de fuite croît comme le carré du courant : <i>Q</i><sub>f</sub> = <i>Q</i><sub>f</sub> pleine charge × (<i>I</i> / <i>I</i> pleine charge)². Elle n'est donc pas tout à fait nulle à vide ; le simulateur la retranche de <i>Q</i><sub>0</sub> pour obtenir la puissance réactive magnétisante <i>Q</i><sub>m</sub>, qui ne change pas avec la charge, et choisit les deux parts pour que <i>Q</i><sub>m</sub> + <i>Q</i><sub>f</sub> redonne <i>Q</i> à pleine charge et <i>Q</i><sub>0</sub> à vide. Les pertes à vide <i>P</i><sub>0</sub> sont constantes ; le reste des pertes de pleine charge varie comme le carré du taux de charge. La vitesse est tracée en ligne droite de la vitesse de synchronisme (à vide) à la vitesse de plaque (pleine charge).<br><br>
+    <b>Domaine et précision.</b> Moteurs à induction triphasés à rotor à cage d'écureuil, 60 Hz, alimentés à leur tension de plaque, en marche normale (le démarrage n'est pas simulé). Le simulateur a été vérifié sur les treize moteurs proposés : onze Baldor-Reliance de 5 à 300 HP (2, 4, 6 et 8 pôles, 460 V et 575 V) [1] à [5], [11] à [13], un US Motors de 10 HP [6] et un WEG de 1,1 kW [14]. Avec la seule plaque et le courant à vide, il redonne exactement le courant à vide entré, et l'écart médian avec les fiches, sur le courant et sur le facteur de puissance, est d'environ 1 % ou moins de 25 à 125 % de charge. Neuf moteurs sur treize restent à 3 % près sur toute la plage. Quatre s'en écartent davantage : à 25 % de charge, l'EM2543T-5 donne 12 % de courant de moins que sa fiche et le 200 HP 11 % d'écart sur le facteur de puissance ; pour le WEG et l'US Motors, l'écart vient de la plaque elle-même, qui ne concorde pas avec l'essai (WEG : 2,83 A sur la plaque, 3,01 A à l'essai ; US Motors : 12,5 A et 0,82 sur la plaque, 11,98 A et 0,855 à l'essai), et atteint 6 % sur le courant et 14 % sur le facteur de puissance. L'écart à faible charge peut aller dans un sens ou dans l'autre selon le moteur. Le rendement à faible charge dépend des pertes à vide réelles, qui varient d'un fabricant à l'autre ; si vous les avez mesurées avec un analyseur de réseau, entrez-les. À 125 % de charge, vérifié sur les neuf fiches qui donnent ce point (5 à 100 HP), l'écart reste de 3 % ou moins ; au-delà de 100 %, le moteur travaille dans son facteur de service (cours 4, section 14), qui est une réserve et non une puissance de dimensionnement. Sous 25 % de charge, les fiches ne donnent aucune valeur : le simulateur extrapole.<br><br>
+    <b>Valeurs types.</b> Si vous ne connaissez pas le courant à vide ou les pertes à vide, laissez le champ vide : le simulateur prend la valeur type et l'affiche sous le champ. Pertes à vide, en pour cent de la puissance nominale à l'arbre : 4 % jusqu'à 10 HP, 2,5 % au-dessus de 10 HP jusqu'à 60 HP, 1,7 % au-delà ; ordres de grandeur tirés d'essais publiés (un essai par taille) [5] à [9]. Courant à vide inconnu : 40 % du courant de plaque, moyenne des cinq fiches de 5 à 100 HP [1] à [5] (de 36 à 46 % ; les moteurs de 200 et 300 HP sont à 27 et 29 %) ; mieux vaut le mesurer à la pince, moteur découplé de sa charge. Le moteur WEG de 1,1 kW utilise ses pertes à vide mesurées à l'essai, 130 W, soit 11,8 % de sa puissance, et son courant à vide mesuré, 2,13 A, soit 75 % de son courant de plaque : les petits moteurs lents s'écartent nettement des valeurs types [14].<br><br>
+    <b>Conventions.</b> <i>U</i> = tension entre phases ; <i>I</i> = courant de ligne ; <i>P</i> = puissance active absorbée au réseau ; <i>P</i><sub>méca</sub> = puissance mécanique à l'arbre ; taux de charge = <i>P</i><sub>méca</sub> / <i>P</i><sub>nominale</sub>. <i>Q</i><sub>m</sub> et <i>Q</i><sub>f</sub> sont sur la même droite : leur somme est algébrique. Le HP (horse-power) vaut 0,7457 kW selon l'OQLF [10] ; la série retient 1 HP = 0,746 kW (cours 1 : « HP électrique, 1 HP = 746 W »). La vitesse de synchronisme est <i>n</i><sub>s</sub> = 120 × <i>f</i> / <i>p</i>, où <i>p</i> est le nombre de pôles, déduit de la vitesse de plaque. Sur la plaque, la tension est la tension nominale du moteur : 575 V correspond à un réseau de 600 V, et 460 V à un réseau de 480 V (CSA C22.1:24, tableau 44).<br><br>
+    <b>Sources.</b><br>
+    [1] Baldor-Reliance (ABB), EM3665T-G, 5 HP, 460 V, dossier d'information. <a href="https://www.baldor.com/api/products/EM3665T-G/infopacket">https://www.baldor.com/api/products/EM3665T-G/infopacket</a><br>
+    [2] Baldor-Reliance (ABB), EM3774T-G, 10 HP, 460 V, dossier d'information. <a href="https://www.baldor.com/api/products/EM3774T-G/infopacket">https://www.baldor.com/api/products/EM3774T-G/infopacket</a><br>
+    [3] Baldor-Reliance (ABB), EM4103T, 25 HP, 460 V, dossier d'information. <a href="https://www.baldor.com/api/products/EM4103T/infopacket">https://www.baldor.com/api/products/EM4103T/infopacket</a><br>
+    [4] Baldor-Reliance (ABB), EM4115T, 50 HP, 460 V, dossier d'information. <a href="https://www.baldor.com/api/products/EM4115T/infopacket">https://www.baldor.com/api/products/EM4115T/infopacket</a><br>
+    [5] Baldor-Reliance (ABB), EM2555T-5, 100 HP, 575 V, dossier d'information (moteur de référence du cours 4) ; ECP84400T-4 et CEM4400T, 100 HP, 460 V (ligne « No load »). <a href="https://www.baldor.com/api/products/EM2555T-5/infopacket">https://www.baldor.com/api/products/EM2555T-5/infopacket</a> ; <a href="https://www.baldor.com/api/products/ECP84400T-4/infopacket">https://www.baldor.com/api/products/ECP84400T-4/infopacket</a> ; <a href="https://www.baldor.com/api/products/CEM4400T/infopacket">https://www.baldor.com/api/products/CEM4400T/infopacket</a><br>
+    [6] US Motors / FME Indukta, ELP10P2D, 10 HP, 4 pôles, 460 V, rapport d'essai no 141/I/11 selon CSA C390-10 (essais en charge de 25 à 130 % et répartition des pertes ; essai à vide : 5,197 A, 278 W). <a href="https://mep.ca/Public/pdf/TestReport_Eline_NPE_460V_ELP10P2D.pdf">https://mep.ca/Public/pdf/TestReport_Eline_NPE_460V_ELP10P2D.pdf</a><br>
+    [7] WEG, rapport d'essai 0030002IE4, 3 kW (essai à vide : 168 W). <a href="https://static.weg.net/medias/downloadcenter/h1c/ha0/0030002IE4-Energy-Efficiency-Test-Report.pdf">https://static.weg.net/medias/downloadcenter/h1c/ha0/0030002IE4-Energy-Efficiency-Test-Report.pdf</a><br>
+    [8] WEG, rapport d'essai 0370006IE3, 50 HP (essai à vide : 919 W). <a href="https://static.weg.net/medias/downloadcenter/h18/hb4/0370006IE3_Energy_Efficiency_Test_Report.pdf">https://static.weg.net/medias/downloadcenter/h18/hb4/0370006IE3_Energy_Efficiency_Test_Report.pdf</a><br>
+    [9] WEG, rapport d'essai 0750002IE4, 100 HP (essai à vide : 1 517 W). <a href="https://static.weg.net/medias/downloadcenter/h70/hd5/0750002IE4_Energy_Efficiency_Test_Report.pdf">https://static.weg.net/medias/downloadcenter/h70/hd5/0750002IE4_Energy_Efficiency_Test_Report.pdf</a><br>
+    [11] Baldor-Reliance (ABB), ECP84407T-5, 200 HP, et ECP44304T-5, 300 HP, 575 V, dossiers d'information. <a href="https://www.baldor.com/api/products/ECP84407T-5/infopacket">https://www.baldor.com/api/products/ECP84407T-5/infopacket</a> ; <a href="https://www.baldor.com/api/products/ECP44304T-5/infopacket">https://www.baldor.com/api/products/ECP44304T-5/infopacket</a><br>
+    [12] Baldor-Reliance (ABB), EM4458T, 50 HP, 8 pôles, 230/460 V, dossier d'information (performance à 460 V). <a href="https://www.baldor.com/api/products/EM4458T/infopacket">https://www.baldor.com/api/products/EM4458T/infopacket</a><br>
+    [13] Baldor-Reliance (ABB), EM4114T-5 (2 pôles), EM2543T-5 (4 pôles) et ECP84312T-5 (6 pôles), 50 HP, 575 V, dossiers d'information. <a href="https://www.baldor.com/api/products/EM4114T-5/infopacket">https://www.baldor.com/api/products/EM4114T-5/infopacket</a> ; <a href="https://www.baldor.com/api/products/EM2543T-5/infopacket">https://www.baldor.com/api/products/EM2543T-5/infopacket</a> ; <a href="https://www.baldor.com/api/products/ECP84312T-5/infopacket">https://www.baldor.com/api/products/ECP84312T-5/infopacket</a><br>
+    [14] WEG, rapport d'essai 0011008IE3, Three Phase Induction Motor, 1,1 kW, 460 V, 60 Hz, 865 tr/min (essais à 25, 50, 75 et 100 % de charge ; essai à vide : 2,13 A, 130,34 W). <a href="https://static.weg.net/medias/downloadcenter/hd7/hec/0011008IE3-Energy-Efficiency-Test-Report.pdf">https://static.weg.net/medias/downloadcenter/hd7/hec/0011008IE3-Energy-Efficiency-Test-Report.pdf</a><br>
+    [15] U.S. Department of Energy, Motor Challenge, « Determining Electric Motor Load and Efficiency » (DOE/GO-10097-517), page 1. <a href="https://www.energy.gov/sites/prod/files/2014/04/f15/10097517.pdf">https://www.energy.gov/sites/prod/files/2014/04/f15/10097517.pdf</a><br>
+    [16] Schneider Electric, FAQ FA377209, « What is the power factor of induction motor at full load and no load? ». <a href="https://www.se.com/eg/en/faqs/FA377209">https://www.se.com/eg/en/faqs/FA377209</a><br>
+    [10] Office québécois de la langue française, Grand dictionnaire terminologique, fiche « horse-power ». <a href="https://vitrinelinguistique.oqlf.gouv.qc.ca/fiche-gdt/fiche/17016520/horse-power">https://vitrinelinguistique.oqlf.gouv.qc.ca/fiche-gdt/fiche/17016520/horse-power</a><br>
+    Les formules <i>S</i> = √(<i>P</i>² + <i>Q</i>²), <i>T</i> = <i>P</i> / ω, ω = 2π × <i>n</i> / 60 et <i>n</i><sub>s</sub> = 120 × <i>f</i> / <i>p</i> sont des lois de base de l'électrotechnique (cours 1 et cours 4). Les valeurs de la fiche (○) sont typiques et non garanties selon le fabricant.<br><br>
+    Arnaldo S. Attallah, P.Eng. (retraité), M. Sc. (INRS Énergie) — Toronto, 21 décembre 2026 — Série « Du calcul au chantier », cours 4.<br>© 2026 Arnaldo S. Attallah. Tous droits réservés.
+  </div>
+</div>
+
+<script>
+(function () {
+  const HPW = 0.746, F = 60;
+  // Moteurs proposés, en ordre de puissance : plaque, courant à vide, pertes à vide mesurées s'il y a lieu (p0, kW), et fiche (charge, cos phi, rendement %, courant A) [1] à [5], [11] à [14]
+  const PRESETS = [
+    { nom: '100 HP · 4 pôles · 575 V — moteur de référence (EM2555T-5)', groupe: 1, hp: 100, u: 575, i: 93.0, rpm: 1780, pf: 83, eff: 95.4, i0: 33.5, tmax: 839,
+      fiche: [[0.25, 0.50, 92.6, 40.1], [0.5, 0.73, 95.4, 53.9], [0.75, 0.81, 95.6, 72.1], [1, 0.85, 95.5, 92.7], [1.25, 0.86, 95.1, 115]] },
+    { nom: '50 HP · 2 pôles · 575 V (EM4114T-5)', groupe: 1, hp: 50, u: 575, i: 45, rpm: 3540, pf: 89, eff: 93.0, i0: 13.9, tmax: 292,
+      fiche: [[0.25, 0.58, 90.6, 17.7], [0.5, 0.79, 93.6, 25.4], [0.75, 0.86, 94.3, 34.6], [1, 0.89, 94.1, 44.8], [1.25, 0.90, 93.3, 55.7]] },
+    { nom: '50 HP · 4 pôles · 575 V (EM2543T-5)', groupe: 1, hp: 50, u: 575, i: 46, rpm: 1775, pf: 87, eff: 94.5, i0: 16.5, tmax: 423,
+      fiche: [[0.25, 0.47, 90.0, 22.5], [0.5, 0.69, 93.5, 29.2], [0.75, 0.79, 94.4, 37.7], [1, 0.86, 94.5, 46], [1.25, 0.86, 94.3, 58]] },
+    { nom: '50 HP · 6 pôles · 575 V (ECP84312T-5)', groupe: 1, hp: 50, u: 575, i: 48, rpm: 1185, pf: 81, eff: 94.1, i0: 16.64, tmax: 531,
+      fiche: [[0.25, 0.51, 91.9, 20.33], [0.5, 0.72, 94.5, 27.71], [0.75, 0.80, 94.9, 37.04], [1, 0.83, 94.3, 47.95], [1.25, 0.84, 93.4, 59.9]] },
+    { nom: '50 HP · 8 pôles · 460 V (EM4458T)', groupe: 1, hp: 50, u: 460, i: 63, rpm: 890, pf: 80, eff: 93.0, i0: 29.4, tmax: 646,
+      fiche: [[0.25, 0.400, 90.1, 32.6], [0.5, 0.623, 93.3, 40.3], [0.75, 0.738, 93.7, 50.7], [1, 0.796, 93.4, 63.0], [1.25, 0.823, 92.6, 76.8]] },
+    { nom: '10 HP · 4 pôles · 460 V (US Motors ELP10P2D)', groupe: 1, hp: 10, u: 460, i: 12.5, rpm: 1770, pf: 82, eff: 91.7, i0: 5.197, p0: 0.278, tmax: null,
+      fiche: [[0.25, 0.40088, 83.554, 5.66], [0.5, 0.68799, 90.714, 7.40], [0.75, 0.80262, 91.648, 9.55], [1, 0.85483, 91.436, 11.98], [1.15, 0.87365, 90.879, 13.99]] },
+    { nom: '1,1 kW · 8 pôles · 460 V (WEG 0011008IE3)', groupe: 1, hp: 1.4745, u: 460, i: 2.83, rpm: 865, pf: 60, eff: 81.4, i0: 2.13, p0: 0.130, tmax: null,
+      fiche: [[0.25, 0.24, 65.82, 2.21], [0.5, 0.38, 76.63, 2.39], [0.75, 0.49, 79.79, 2.66], [1, 0.57, 80.17, 3.01]] },
+    { nom: '5 HP · 460 V (EM3665T-G)', groupe: 2, hp: 5, u: 460, i: 6.6, rpm: 1750, pf: 79, eff: 89.5, i0: 3.02, tmax: 53.9,
+      fiche: [[0.25, 0.41, 85.1, 3.35], [0.5, 0.63, 89.7, 4.14], [0.75, 0.75, 90.3, 5.21], [1, 0.81, 89.8, 6.45], [1.25, 0.84, 88.4, 7.91]] },
+    { nom: '10 HP · 460 V (EM3774T-G)', groupe: 2, hp: 10, u: 460, i: 12.2, rpm: 1760, pf: 83, eff: 91.7, i0: 4.44, tmax: 80.9,
+      fiche: [[0.25, 0.50, 90.4, 5.24], [0.5, 0.71, 92.5, 7.1], [0.75, 0.80, 92.9, 9.42], [1, 0.83, 92.4, 12.2], [1.25, 0.85, 91.0, 15.2]] },
+    { nom: '25 HP · 460 V (EM4103T)', groupe: 2, hp: 25, u: 460, i: 31, rpm: 1775, pf: 81, eff: 93.6, i0: 13.6, tmax: 262,
+      fiche: [[0.25, 0.43, 88.3, 15.3], [0.5, 0.65, 92.8, 19.3], [0.75, 0.76, 93.9, 24.6], [1, 0.81, 94.0, 30.6], [1.25, 0.84, 93.7, 37.2]] },
+    { nom: '50 HP · 460 V (EM4115T)', groupe: 2, hp: 50, u: 460, i: 58, rpm: 1775, pf: 85, eff: 94.5, i0: 21, tmax: 437.3,
+      fiche: [[0.25, 0.51, 91.5, 25.1], [0.5, 0.73, 94.3, 34.1], [0.75, 0.82, 94.7, 45.4], [1, 0.85, 94.5, 58.2], [1.25, 0.87, 93.8, 72]] },
+    { nom: '200 HP · 575 V (ECP84407T-5)', groupe: 2, hp: 200, u: 575, i: 178, rpm: 1785, pf: 88, eff: 96.2, i0: 48.3, tmax: 1579,
+      fiche: [[0.25, 0.563, 94.3, 70.7], [0.5, 0.774, 96.2, 101], [0.75, 0.848, 96.4, 137], [1, 0.876, 96.2, 178]] },
+    { nom: '300 HP · 575 V (ECP44304T-5)', groupe: 2, hp: 300, u: 575, i: 267, rpm: 1785, pf: 88, eff: 96.2, i0: 77.9, tmax: 2449,
+      fiche: [[0.25, 0.592, 93.8, 101], [0.5, 0.794, 96.0, 148], [0.75, 0.854, 96.3, 205], [1, 0.875, 96.2, 267]] }
+  ];
+  const $ = id => document.getElementById(id);
+  const fr = (v, d) => v.toLocaleString('fr-CA', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sym = (s, sub) => `<i>${s}</i>${sub ? '<sub>' + sub + '</sub>' : ''}`;
+  function p0pct(hp) { return hp <= 10 ? 0.04 : (hp <= 60 ? 0.025 : 0.017); }
+
+  // Paramètres du modèle (mêmes noms que dans la figure du moteur de référence)
+  let U = 575, PN = 74.6, QM = 31.1, QFF = 18.1, NS = 1800, NF = 1780, POLES = 4, TMAX = null;
+  let PC = 0, PCU = 0, SFULL = 0, FICHE = null, OK = false;
+
+  const XM = 1.25; // charge maximale du curseur (125 %)
+  function speed(x) { return NS - (NS - NF) * x; }
+
+  // Modèle : identique à celui de la figure du moteur de référence
+  function model(x) {
+    const Pm = PN * x, P = Pm + PC + PCU * x * x;
+    let S = Math.hypot(P, QM), Qf = 0;
+    for (let k = 0; k < 60; k++) { Qf = QFF * (S / SFULL) ** 2; S = Math.hypot(P, QM + Qf); }
+    const Q = QM + Qf, pf = P / S, I = S * 1000 / (Math.sqrt(3) * U);
+    const n = speed(x), w = 2 * Math.PI * n / 60, T = Pm * 1000 / w;
+    return { x, Pm, P, Qf, Q, S, pf, I, phi: Math.acos(pf) * 180 / Math.PI, n, w, T, hp: Pm / HPW, eta: P > 0 ? Pm / P : 0, pertes: P - Pm };
+  }
+
+  // Paramètres tirés de la plaque, du courant à vide et des pertes à vide
+  function fit() {
+    const hp = +$('hp').value, u = +$('u').value, inom = +$('in').value, rpm = +$('rpm').value;
+    const pf = +$('pf').value / 100, eff = +$('eff').value / 100;
+    // Champ vide = valeur inconnue : le simulateur l'estime lui-même
+    const i0vide = $('i0').value === '', p0vide = $('p0').value === '';
+    const i0 = i0vide ? +(0.40 * inom).toFixed(2) : +$('i0').value;
+    const p0 = p0vide ? +(p0pct(hp) * hp * HPW).toFixed(3) : +$('p0').value;
+    $('i0note').textContent = i0vide ? (inom > 0 ? 'Vide : estimé à ' + fr(i0, 1) + ' A (40 % du courant de plaque)' : 'Vide : sera estimé à 40 % du courant de plaque') : (FICHE ? 'Valeur de la fiche du fabricant' : 'Valeur entrée (fiche ou mesure à la pince)');
+    $('p0note').textContent = p0vide ? (hp > 0 ? 'Vide : valeur type ' + fr(p0, 3) + ' kW (' + fr(p0pct(hp) * 100, 1) + ' % de la puissance)' : 'Vide : sera pris à la valeur type selon la puissance') : (FICHE ? 'Valeur de la fiche du fabricant (mesurée à l\'essai)' : 'Valeur entrée (fiche ou mesure)');
+    const tm = $('tmax').value === '' ? null : +$('tmax').value;
+    const msg = [];
+    if (!(hp > 0 && u > 0 && inom > 0 && rpm > 0 && pf > 0 && pf <= 1 && eff > 0 && eff < 1 && i0 > 0 && p0 >= 0)) {
+      return { ok: false, msg: ['<span class="e">Entrez toutes les valeurs de la plaque, le courant à vide et les pertes à vide.</span>'] };
+    }
+    const ns = [3600, 1800, 1200, 900, 720, 600].filter(v => v > rpm).pop();
+    if (!ns || (ns - rpm) / ns > 0.10) return { ok: false, msg: ['<span class="e">La vitesse de plaque ne correspond à aucune vitesse de synchronisme à 60 Hz (glissement de plus de 10 %).</span>'] };
+    const pn = hp * HPW, pin = pn / eff, s = Math.sqrt(3) * u * inom / 1000;
+    const pfCalc = pin / s;
+    const q = Math.sqrt(Math.max(s * s - pin * pin, 0));
+    const pl = pin - pn, pcu = pl - p0;
+    const s0 = Math.sqrt(3) * u * i0 / 1000;
+    // Qm est ajusté pour que le modèle redonne exactement le courant à vide : à vide, Qf vaut QFF × (S0 / Spleine charge)²
+    const q0 = Math.sqrt(Math.max(s0 * s0 - p0 * p0, 0)), sf = Math.hypot(pin, q);
+    let qm = q0, qff = q - qm;
+    for (let k = 0; k < 50; k++) { qm = q0 - qff * (s0 / sf) ** 2; qff = q - qm; }
+    if (pin >= s) return { ok: false, msg: ['<span class="e">Plaque incohérente : la puissance absorbée calculée dépasse la puissance apparente. Vérifiez la puissance, le rendement, la tension et le courant.</span>'] };
+    if (pcu <= 0) return { ok: false, msg: ['<span class="e">Les pertes à vide dépassent les pertes totales à pleine charge : vérifiez le rendement ou les pertes à vide.</span>'] };
+    if (qff <= 0) return { ok: false, msg: ['<span class="e">Le courant à vide est trop élevé pour ce courant et ce facteur de puissance de plaque : vérifiez la mesure.</span>'] };
+    if (i0 / inom < 0.2 || i0 / inom > 0.6) msg.push(`<span class="w">Attention : le courant à vide vaut ${fr(100 * i0 / inom, 0)} % du courant de plaque ; les fiches Baldor vérifiées, de 5 à 300 HP, donnent de 27 à 47 %.</span>`);
+    const ecart = (pf - pfCalc) / pfCalc * 100;
+    msg.push(`<span class="${Math.abs(ecart) > 5 ? 'w' : 'ok'}">Cohérence de la plaque : cos ϕ = ${sym('P')} / ${sym('S')} → ${fr(pin, 2)} / ${fr(s, 2)} = ${fr(pfCalc, 3)} ; la plaque indique ${fr(pf, 2)} (écart ${fr(ecart, 1)} %).${Math.abs(ecart) > 5 ? ' Écart de plus de 5 % : vérifiez la lecture de la plaque.' : ''}</span>`);
+    msg.push(`Paramètres du simulateur : ${sym('Q', 'm')} = ${fr(qm, 2)} kvar ; ${sym('Q', 'f')} à pleine charge = ${fr(qff, 2)} kvar ; pertes à vide = ${fr(p0, 3)} kW ; pertes Joule à pleine charge = ${fr(pcu, 3)} kW ; ${fr(7200 / ns, 0)} pôles.`);
+    return { ok: true, msg, u, pn, qm, qff, ns, rpm, pc: p0, pcu, sfull: Math.hypot(pin, q), tm, q0, qf0: q0 - qm, i0 };
+  }
+
+  // Graphiques
+  const NSV = 'http://www.w3.org/2000/svg';
+  const el = (n, a, t) => { const e = document.createElementNS(NSV, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; };
+  function nice(v) { const e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; }
+  function axis(max) { const step = nice(max / 4); return { max: Math.ceil(max / step) * step, step }; }
+
+  const tri = $('tri');
+  function drawTri(m, full) {
+    tri.innerHTML = '';
+    const ox = 110, oy = 290, sc = Math.min(420 / full.P, 260 / full.Q);
+    tri.appendChild(el('line', { x1: ox, y1: oy, x2: 545, y2: oy, stroke: '#d1d5db' }));
+    tri.appendChild(el('line', { x1: ox, y1: oy, x2: ox, y2: 15, stroke: '#d1d5db' }));
+    tri.appendChild(el('text', { x: 548, y: oy + 34, 'text-anchor': 'end', 'font-size': 12, fill: '#6b7280' }, 'kW'));
+    tri.appendChild(el('text', { x: ox - 8, y: 22, 'text-anchor': 'end', 'font-size': 12, fill: '#6b7280' }, 'kvar'));
+    const ax = axis(full.P), ay = axis(full.Q);
+    for (let v = ax.step; v * sc <= 430; v += ax.step) {
+      tri.appendChild(el('line', { x1: ox + v * sc, y1: oy, x2: ox + v * sc, y2: oy + 5, stroke: '#9ca3af' }));
+      tri.appendChild(el('text', { x: ox + v * sc, y: oy + 18, 'text-anchor': 'middle', 'font-size': 11, fill: '#6b7280' }, fr(v, v < 10 ? 1 : 0)));
+    }
+    for (let v = ay.step; v * sc <= 270; v += ay.step) {
+      tri.appendChild(el('line', { x1: ox - 5, y1: oy - v * sc, x2: ox, y2: oy - v * sc, stroke: '#9ca3af' }));
+      tri.appendChild(el('text', { x: ox - 9, y: oy - v * sc + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#6b7280' }, fr(v, v < 10 ? 1 : 0)));
+    }
+    const xP = ox + m.P * sc, yQm = oy - QM * sc, yQ = oy - m.Q * sc;
+    tri.appendChild(el('line', { x1: ox, y1: oy, x2: xP, y2: oy, stroke: 'var(--p)', 'stroke-width': 5 }));
+    tri.appendChild(el('line', { x1: xP, y1: oy, x2: xP, y2: yQm, stroke: 'var(--qm)', 'stroke-width': 5 }));
+    tri.appendChild(el('line', { x1: xP, y1: yQm, x2: xP, y2: yQ, stroke: 'var(--qf)', 'stroke-width': 5 }));
+    tri.appendChild(el('line', { x1: ox, y1: oy, x2: xP, y2: yQ, stroke: 'var(--s)', 'stroke-width': 4 }));
+    const r = 34, a = m.phi * Math.PI / 180;
+    tri.appendChild(el('path', { d: `M ${ox + r} ${oy} A ${r} ${r} 0 0 0 ${ox + r * Math.cos(a)} ${oy - r * Math.sin(a)}`, fill: 'none', stroke: '#374151', 'stroke-width': 1.5 }));
+    const ta = el('text', { x: ox + r + 6, y: oy - r * Math.sin(a) / 2 - 4, 'font-size': 13, fill: '#374151' }); ta.innerHTML = `<tspan font-style="italic">ϕ</tspan> = ${fr(m.phi, 1)}°`; tri.appendChild(ta);
+    const dq = PN < 20 ? 2 : 1;
+    const lp = el('text', { x: Math.max((ox + xP) / 2, ox + 40), y: oy + 38, 'text-anchor': 'middle', 'font-size': 13, fill: 'var(--p)', 'font-weight': 'bold' });
+    lp.innerHTML = `<tspan font-style="italic">P</tspan> = ${fr(m.P, dq)} kW`; tri.appendChild(lp);
+    const left = xP > 400, qx = left ? xP - 8 : xP + 8, qa = left ? 'end' : 'start';
+    const lqm = el('text', { x: qx, y: (oy + yQm) / 2 + 4, 'text-anchor': qa, 'font-size': 13, fill: 'var(--qm)', 'font-weight': 'bold' });
+    lqm.innerHTML = `<tspan font-style="italic">Q</tspan><tspan font-size="9" dy="3">m</tspan><tspan dy="-3"> = ${fr(QM, dq)} kvar</tspan>`; tri.appendChild(lqm);
+    const lqf = el('text', { x: qx, y: Math.min((yQm + yQ) / 2 + 4, yQm - 4), 'text-anchor': qa, 'font-size': 13, fill: '#b45309', 'font-weight': 'bold' });
+    lqf.innerHTML = `<tspan font-style="italic">Q</tspan><tspan font-size="9" dy="3">f</tspan><tspan dy="-3"> = ${fr(m.Qf, dq)} kvar</tspan>`; tri.appendChild(lqf);
+    const steep = m.phi > 45;
+    const ls = el('text', { x: steep ? xP : (ox + xP) / 2 - 10, y: steep ? yQ - 12 : (oy + yQ) / 2 - 10, 'text-anchor': steep ? 'middle' : 'end', 'font-size': 13, fill: 'var(--s)', 'font-weight': 'bold' });
+    ls.innerHTML = `<tspan font-style="italic">S</tspan> = ${fr(m.S, dq)} kVA`; tri.appendChild(ls);
+  }
+
+  function chart(svg, yMax, yStep, s, x, yLabel, decs) {
+    const W = 460, H = 260;
+    svg.innerHTML = '';
+    const x0 = 56, y0 = H - 40, w = W - x0 - 18, h = H - 62;
+    for (let v = 0; v <= yMax + 1e-9; v += yStep) {
+      const y = y0 - h * v / yMax;
+      svg.appendChild(el('line', { x1: x0, y1: y, x2: x0 + w, y2: y, stroke: '#f0f1f3' }));
+      svg.appendChild(el('text', { x: x0 - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#6b7280' }, fr(v, decs)));
+    }
+    svg.appendChild(el('line', { x1: x0, y1: y0, x2: x0 + w, y2: y0, stroke: '#d1d5db' }));
+    svg.appendChild(el('line', { x1: x0, y1: y0, x2: x0, y2: y0 - h, stroke: '#d1d5db' }));
+    for (let v = 0; v <= 125; v += 25) svg.appendChild(el('text', { x: x0 + w * v / 125, y: y0 + 18, 'text-anchor': 'middle', 'font-size': 12, fill: '#6b7280' }, v + ' %'));
+    svg.appendChild(el('text', { x: x0 + w, y: y0 + 34, 'text-anchor': 'end', 'font-size': 12, fill: '#6b7280' }, "Taux de charge de l'arbre"));
+    svg.appendChild(el('text', { x: x0, y: 12, 'font-size': 12, fill: '#6b7280' }, yLabel));
+    const px = x0 + w * x / XM;
+    svg.appendChild(el('line', { x1: px, y1: y0, x2: px, y2: y0 - h, stroke: '#9ca3af', 'stroke-dasharray': '4 4' }));
+    // ligne pointillée verticale : pleine charge
+    svg.appendChild(el('line', { x1: x0 + w / XM, y1: y0, x2: x0 + w / XM, y2: y0 - h, stroke: '#e5e7eb' }));
+    if (s.hline) {
+      const yh = y0 - h * s.hline.v / yMax;
+      svg.appendChild(el('line', { x1: x0, y1: yh, x2: x0 + w, y2: yh, stroke: s.c, 'stroke-width': 2, 'stroke-dasharray': '7 5' }));
+      svg.appendChild(el('text', { x: x0 + 6, y: yh - 6, 'font-size': 12, 'font-weight': 'bold', fill: s.c }, s.hline.lab));
+    }
+    const right = px > x0 + w * 0.65;
+    let d = '';
+    for (let k = 0; k <= 125; k++) d += (k ? ' L ' : 'M ') + (x0 + w * k / 125) + ' ' + (y0 - h * Math.min(s.f(model(k / 100)), yMax) / yMax);
+    svg.appendChild(el('path', { d, fill: 'none', stroke: s.c, 'stroke-width': 3 }));
+    (s.pts || []).forEach(q => svg.appendChild(el('circle', { cx: x0 + w * q[0] / XM, cy: y0 - h * q[1] / yMax, r: 5, fill: '#fff', stroke: '#111827', 'stroke-width': 2 })));
+    const v = s.f(model(x)), py = y0 - h * Math.min(v, yMax) / yMax;
+    svg.appendChild(el('circle', { cx: px, cy: py, r: 6, fill: s.c }));
+    const low = py > y0 - 20;
+    svg.appendChild(el('text', { x: right ? px - 10 : px + 10, y: py + (low ? -12 : -16), 'text-anchor': right ? 'end' : 'start', 'font-size': 13, 'font-weight': 'bold', fill: s.c }, s.lab(v)));
+  }
+
+  // Aucune valeur valide : on efface les résultats et les graphiques
+  function dualChart(svg, m, x) {
+    svg.innerHTML = '';
+    const W = 460, H = 260, x0 = 54, x1 = W - 54, y0 = H - 40, h = H - 62, w = x1 - x0;
+    const ak = axis(PN * 1.25 * 1.05), kwMax = ak.max, yk = v => y0 - h * v / kwMax;
+    for (let v = 0; v <= kwMax + 1e-9; v += ak.step) {
+      svg.appendChild(el('line', { x1: x0, y1: yk(v), x2: x1, y2: yk(v), stroke: '#f0f1f3' }));
+      svg.appendChild(el('text', { x: x0 - 8, y: yk(v) + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'var(--kw)', 'font-weight': 'bold' }, fr(v, ak.step < 1 ? 1 : 0)));
+    }
+    const ah = axis(kwMax / HPW);
+    for (let v = 0; v * HPW <= kwMax + 1e-9; v += ah.step) {
+      const y = yk(v * HPW);
+      svg.appendChild(el('line', { x1: x1, y1: y, x2: x1 + 5, y2: y, stroke: 'var(--hp)' }));
+      svg.appendChild(el('text', { x: x1 + 8, y: y + 4, 'font-size': 12, fill: 'var(--hp)', 'font-weight': 'bold' }, fr(v, ah.step < 1 ? 1 : 0)));
+    }
+    svg.appendChild(el('line', { x1: x0, y1: y0, x2: x1, y2: y0, stroke: '#d1d5db' }));
+    svg.appendChild(el('line', { x1: x0, y1: y0, x2: x0, y2: y0 - h, stroke: 'var(--kw)', 'stroke-width': 2 }));
+    svg.appendChild(el('line', { x1: x1, y1: y0, x2: x1, y2: y0 - h, stroke: 'var(--hp)', 'stroke-width': 2 }));
+    svg.appendChild(el('text', { x: x0, y: 12, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--kw)', 'font-weight': 'bold' }, 'kW'));
+    svg.appendChild(el('text', { x: x1, y: 12, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--hp)', 'font-weight': 'bold' }, 'HP'));
+    for (let v = 0; v <= 125; v += 25) svg.appendChild(el('text', { x: x0 + w * v / 125, y: y0 + 18, 'text-anchor': 'middle', 'font-size': 12, fill: '#6b7280' }, v + ' %'));
+    svg.appendChild(el('text', { x: (x0 + x1) / 2, y: y0 + 34, 'text-anchor': 'middle', 'font-size': 12, fill: '#6b7280' }, "Taux de charge de l'arbre"));
+    let d = '';
+    for (let k = 0; k <= 125; k++) d += (k ? ' L ' : 'M ') + (x0 + w * k / 125) + ' ' + yk(PN * k / 100);
+    svg.appendChild(el('path', { d, fill: 'none', stroke: '#374151', 'stroke-width': 3 }));
+    const px = x0 + w * x / 1.25, py = yk(m.Pm);
+    svg.appendChild(el('line', { x1: x0, y1: py, x2: x1, y2: py, stroke: '#9ca3af', 'stroke-dasharray': '4 4' }));
+    svg.appendChild(el('line', { x1: px, y1: y0, x2: px, y2: py, stroke: '#9ca3af', 'stroke-dasharray': '4 4' }));
+    svg.appendChild(el('circle', { cx: px, cy: py, r: 6, fill: '#374151' }));
+    const ty = Math.max(py - 8, 26), dk = PN < 10 ? 2 : 1;
+    svg.appendChild(el('text', { x: x0 + 6, y: ty, 'font-size': 13, 'font-weight': 'bold', fill: 'var(--kw)' }, fr(m.Pm, dk) + ' kW'));
+    svg.appendChild(el('text', { x: x1 - 6, y: ty, 'text-anchor': 'end', 'font-size': 13, 'font-weight': 'bold', fill: 'var(--hp)' }, fr(m.hp, dk) + ' HP'));
+  }
+
+  // Lecture des graphiques, avec les valeurs du moteur affiché
+  function lecture() {
+    const a = model(0), b = model(1), q = model(0.25), dk = PN < 10 ? 2 : 1;
+    $('lecture').innerHTML = `<b>Ce que montrent les graphiques.</b> La puissance réactive magnétisante ${sym('Q', 'm')} ne dépend que de la tension et de la fréquence : elle ne change pas avec la charge. Les fuites ajoutent ${sym('Q', 'f')}, qui croît avec le carré du courant. La puissance réactive varie donc beaucoup moins que la puissance active : pour ce moteur, ${sym('Q')} passe de ${fr(a.Q, dk)} kvar à vide à ${fr(b.Q, dk)} kvar à pleine charge, alors que ${sym('P')} passe de ${fr(a.P, dk)} à ${fr(b.P, dk)} kW. C'est pourquoi le facteur de puissance chute à faible charge : ${fr(q.pf, 2)} à 25 % de charge, contre ${fr(b.pf, 2)} à pleine charge. Côté arbre, la vitesse change peu : le couple est donc presque proportionnel à la puissance à l'arbre. Le rendement chute lui aussi à faible charge, parce que les pertes constantes pèsent lourd par rapport à la puissance utile. Le département de l'Énergie des États-Unis le résume ainsi : le rendement maximal se situe habituellement près de 75 % de la charge nominale, il baisse fortement sous environ 50 % de charge, et le facteur de puissance baisse plus tôt, mais moins brutalement [15]. Schneider Electric donne, pour les moteurs à induction en général, un facteur de puissance d'environ 0,85 à 0,90 à pleine charge, qui peut descendre jusqu'à environ 0,20 à vide [16] ; les essais à vide publiés de ce simulateur donnent même moins, 0,07 pour l'US Motors [6] et 0,08 pour le WEG [14].`;
+  }
+
+  function clearAll() {
+    ['pfo', 'ib', 'pk', 'ph', 'nb', 'tb', 'eb'].forEach(id => $(id).textContent = '—');
+    ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'm1', 'm2', 'm3', 'm4', 'm9', 'm10', 'm5', 'm6', 'm11', 'm8', 'm7'].forEach(id => $(id).innerHTML = '');
+    $('xl').textContent = $('x').value + ' %';
+    $('g2note').textContent = ''; $('lecture').innerHTML = '';
+    ['tri', 'g1', 'g2', 'g3', 'g4', 'g5'].forEach(id => {
+      const svg = $(id); svg.innerHTML = '';
+      const vb = svg.viewBox.baseVal;
+      svg.appendChild(el('rect', { x: 1, y: 1, width: vb.width - 2, height: vb.height - 2, fill: '#fafafa', stroke: '#e5e7eb' }));
+      svg.appendChild(el('text', { x: vb.width / 2, y: vb.height / 2, 'text-anchor': 'middle', 'font-size': 14, fill: '#9ca3af' }, 'Aucune donnée : entrez les valeurs de la plaque'));
+    });
+  }
+
+  function show() {
+    const r = fit();
+    $('msg').innerHTML = r.msg.join('<br>');
+    OK = r.ok;
+    if (!OK) { clearAll(); return; }
+    U = r.u; PN = r.pn; QM = r.qm; QFF = r.qff; NS = r.ns; NF = r.rpm; PC = r.pc; PCU = r.pcu; SFULL = r.sfull; TMAX = r.tm; POLES = 7200 / NS;
+    const x = +$('x').value / 100, m = model(x), full = model(1), top = model(XM);
+    const dk = PN < 20 ? 2 : 1, di = full.I < 20 ? 2 : 1, dh = PN / HPW < 10 ? 2 : 1, dt = full.T < 20 ? 2 : 1; // deux décimales pour les petits moteurs
+    $('xl').textContent = Math.round(x * 100) + ' %';
+    $('pfo').textContent = fr(m.pf, 3);
+    $('ib').textContent = fr(m.I, di) + ' A';
+    $('e1').innerHTML = `${sym('P')} = ${sym('P', 'méca')} + pertes → ${fr(m.Pm, dk)} + ${fr(m.pertes, 3)} = ${fr(m.P, dk)} kW`;
+    $('e2').innerHTML = `${sym('Q', 'm')} = ${sym('Q', '0')} − ${sym('Q', 'f')} à vide → ${fr(r.q0, 2)} − ${fr(r.qf0, 2)} = ${fr(QM, 2)} kvar (constant ; ${sym('Q', '0')} = √(${sym('S', '0')}² − ${sym('P', '0')}²), tiré du courant à vide)`;
+    const ipc = SFULL * 1000 / (Math.sqrt(3) * U);
+    $('e3').innerHTML = `${sym('Q', 'f')} = ${sym('Q', 'f')} pleine charge × (${sym('I')} / ${sym('I')} pleine charge)² → ${fr(QFF, 2)} × (${fr(m.I, di)} / ${fr(ipc, di)})² = ${fr(m.Qf, 2)} kvar`;
+    $('e4').innerHTML = `${sym('Q')} = ${sym('Q', 'm')} + ${sym('Q', 'f')} → ${fr(QM, 2)} + ${fr(m.Qf, 2)} = ${fr(m.Q, 2)} kvar`;
+    $('e5').innerHTML = `${sym('S')} = √(${sym('P')}² + ${sym('Q')}²) → √(${fr(m.P, 2)}² + ${fr(m.Q, 2)}²) = ${fr(m.S, 2)} kVA`;
+    $('e6').innerHTML = `cos ϕ = ${sym('P')} / ${sym('S')} → ${fr(m.P, 2)} / ${fr(m.S, 2)} = ${fr(m.pf, 3)}`;
+    $('e7').innerHTML = `${sym('I')} = ${sym('S')} × 1 000 / (√3 × ${sym('U')}) → ${fr(m.S, 2)} × 1 000 / (1,732 × ${fr(U, 0)}) = ${fr(m.I, di)} A`;
+    // Banc fixe de compensation au bornier, pour PF 0,90 : Qc = P (tan phi1 - tan phi2) = Q - 0,48 P
+    const TAN90 = 0.48, qc = full.Q - TAN90 * full.P;
+    if (qc > 0) {
+      const NORM = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 10, 12.5, 15, 20, 25, 30, 40, 50, 60, 75, 100];
+      const qn = NORM.reduce((a, b) => Math.abs(b - qc) < Math.abs(a - qc) ? b : a);
+      const qr = full.Q - qn, sr = Math.hypot(full.P, qr), ir = sr * 1000 / (Math.sqrt(3) * U);
+      $('e8').innerHTML = `<b>Banc fixe au bornier, pour amener le moteur à ${sym('PF')} 0,90</b> (dimensionné à pleine charge) :
+        ${sym('Q', 'c')} = ${sym('Q')} − 0,48 × ${sym('P')} → ${fr(full.Q, 2)} − 0,48 × ${fr(full.P, 2)} = ${fr(qc, 2)} kvar
+        → taille normalisée <b>${fr(qn, qn < 10 ? 1 : 1)} kvar</b>. Le moteur passe alors à ${sym('PF')} ${fr(full.P / sr, 3)}
+        et son courant à pleine charge tombe de ${fr(full.I, di)} à ${fr(ir, di)} A.
+        Le 0,48 est tan(arccos 0,90) ; ${sym('Q')} vaut ${sym('P')} × tan ϕ, de sorte que
+        ${sym('Q', 'c')} = ${sym('P')} × (tan ϕ − tan ϕ visé).`;
+      // Limite d'auto-excitation : courant du banc ≤ 90 % du courant à vide (Schneider)
+      const ic = qn * 1000 / (Math.sqrt(3) * U), ilim = 0.9 * r.i0;
+      if (ic > ilim) {
+        const qlim = ilim * Math.sqrt(3) * U / 1000;
+        $('e8').innerHTML += ` <span class="w">Attention : ce banc tire ${fr(ic, 2)} A, soit plus que les 90 %
+          du courant à vide (${fr(ilim, 2)} A) au-delà desquels le moteur peut s'auto-exciter quand on l'arrête.
+          Ne pas dépasser ${fr(qlim, 1)} kvar à ses bornes.</span>`;
+      }
+    }
+    $('pk').textContent = fr(m.Pm, dk) + ' kW';
+    $('ph').textContent = fr(m.hp, dh) + ' HP';
+    $('nb').textContent = fr(m.n, 0) + ' tr/min';
+    $('tb').textContent = fr(m.T, dt) + ' N·m';
+    $('eb').textContent = m.Pm > 0 ? fr(m.eta * 100, 1) + ' %' : '—';
+    $('m1').innerHTML = `${sym('P', 'méca')} = taux de charge × ${sym('P', 'nominale')} → ${fr(x, 2)} × ${PN.toLocaleString('fr-CA', { maximumFractionDigits: 3 })} = ${fr(m.Pm, dk)} kW`;
+    $('m2').innerHTML = `${sym('P')} (HP) = ${sym('P', 'méca')} / 0,746 → ${fr(m.Pm, dk)} / 0,746 = ${fr(m.hp, dh)} HP`;
+    $('m3').innerHTML = `${sym('n', 's')} = 120 × ${sym('f')} / ${sym('p')} → 120 × 60 / ${fr(POLES, 0)} = ${fr(NS, 0)} tr/min (${sym('p')} = nombre de pôles)`;
+    $('m4').innerHTML = `${sym('n')} = vitesse du rotor (droite de ${fr(NS, 0)} à ${fr(NF, 0)} tr/min, prolongée au-delà de la pleine charge) → ${fr(m.n, 0)} tr/min`;
+    $('m9').innerHTML = `${sym('n', 'g')} = ${sym('n', 's')} − ${sym('n')} → ${fr(NS, 0)} − ${fr(m.n, 0)} = ${fr(NS - m.n, 0)} tr/min`;
+    $('m10').innerHTML = `${sym('s')} = ${sym('n', 'g')} / ${sym('n', 's')} → ${fr(NS - m.n, 1)} / ${fr(NS, 0)} = ${fr((NS - m.n) / NS * 100, 2)} %`;
+    $('m5').innerHTML = `ω = 2π × ${sym('n')} / 60 → 2π × ${fr(m.n, 0)} / 60 = ${fr(m.w, 1)} rad/s`;
+    $('m6').innerHTML = `${sym('T')} = ${sym('P', 'méca')} / ω → ${fr(m.Pm * 1000, 0)} / ${fr(m.w, 1)} = ${fr(m.T, dt)} N·m`;
+    if (TMAX) {
+      const tmx = TMAX * 1.356;
+      $('m11').innerHTML = `marge = ${sym('T', 'max')} / ${sym('T', 'nominal')} → ${fr(tmx, 1)} / ${fr(full.T, dt)} = ${fr(tmx / full.T, 2)} (${sym('T', 'max')} = ${fr(TMAX, Number.isInteger(TMAX) ? 0 : 1)} lb-ft × 1,356, lu sur la fiche ; la marge ne dépend pas du taux de charge)`;
+    } else $('m11').innerHTML = `marge avant le décrochage : entrez le couple maximal de la fiche du fabricant (il n'est pas sur la plaque)`;
+    $('m8').innerHTML = `pertes = pertes à vide + pertes Joule à pleine charge × (taux de charge)² → ${fr(PC, 3)} + ${fr(PCU, 3)} × ${fr(x, 2)}² = ${fr(m.pertes, 3)} kW`;
+    $('m7').innerHTML = m.Pm > 0
+      ? `η = ${sym('P', 'méca')} / ${sym('P')} → ${fr(m.Pm, dk)} / ${fr(m.P, dk)} = ${fr(m.eta * 100, 1)} %`
+      : `η = ${sym('P', 'méca')} / ${sym('P')} → à vide, toute la puissance absorbée (${fr(m.P, 3)} kW) part en pertes`;
+    drawTri(m, top);
+    dualChart($('g1'), m, x);
+    lecture();
+    const ai = axis(top.I * 1.05), at = axis(Math.max(top.T, TMAX ? TMAX * 1.356 : 0) * 1.05);
+    chart($('g5'), ai.max, ai.step, { f: q => q.I, c: 'var(--i)', lab: v => fr(v, di) + ' A', pts: FICHE && FICHE.map(f => [f[0], f[3]]) }, x, 'A', ai.step < 1 ? 1 : 0);
+    chart($('g3'), 1, 0.2, { f: q => q.pf, c: 'var(--p)', lab: v => 'cos ϕ = ' + fr(v, 3), pts: FICHE && FICHE.map(f => [f[0], f[1]]) }, x, 'cos ϕ', 1);
+    chart($('g4'), 100, 20, { f: q => q.eta * 100, c: 'var(--eta)', lab: v => 'η = ' + fr(v, 1) + ' %', pts: FICHE && FICHE.map(f => [f[0], f[2]]) }, x, 'η (%)', 0);
+    chart($('g2'), at.max, at.step, { f: q => q.T, c: 'var(--t)', lab: v => fr(v, dt) + ' N·m', hline: TMAX ? { v: TMAX * 1.356, lab: 'couple maximal Tmax = ' + fr(TMAX * 1.356, 1) + ' N·m : décrochage au-delà' } : null }, x, 'N·m', 0);
+    $('g2note').textContent = TMAX ? "Le simulateur ne trace pas la courbe jusqu'au décrochage : la ligne pointillée indique la limite, le couple maximal (en anglais breakdown torque) lu sur la fiche du fabricant." : "Entrez le couple maximal de la fiche du fabricant pour voir la limite de décrochage.";
+  }
+
+  function load(k) {
+    const p = PRESETS[k];
+    $('hp').value = p.hp; $('u').value = p.u; $('in').value = p.i; $('rpm').value = p.rpm; $('pf').value = p.pf; $('eff').value = p.eff;
+    $('i0').value = p.i0; $('p0').value = p.p0 || ''; $('tmax').value = p.tmax || '';
+    FICHE = p.fiche;
+    document.querySelectorAll('#presets button').forEach((b, j) => b.classList.toggle('on', j === k));
+    show();
+  }
+  const pb = $('presets');
+  const TITRES = { 1: 'Moteurs des exemples du cours 4', 2: 'Autres moteurs vérifiés, tous à 4 pôles', 3: 'Votre moteur' };
+  const rangee = g => { const t = document.createElement('div'); t.className = 'grp'; t.textContent = TITRES[g]; pb.appendChild(t); const d = document.createElement('div'); pb.appendChild(d); return d; };
+  const R = { 1: rangee(1), 2: rangee(2) };
+  PRESETS.forEach((p, k) => { const b = document.createElement('button'); b.textContent = p.nom; b.addEventListener('click', () => load(k)); R[p.groupe].appendChild(b); });
+  const custom = document.createElement('button'); custom.textContent = 'Votre moteur (effacer)'; rangee(3).appendChild(custom);
+  custom.addEventListener('click', () => {
+    ['hp', 'u', 'in', 'rpm', 'pf', 'eff', 'i0', 'p0', 'tmax'].forEach(id => $(id).value = '');
+    FICHE = null;
+    document.querySelectorAll('#presets button').forEach(b => b.classList.remove('on')); custom.classList.add('on');
+    show();
+  });
+  // Toute modification d'une valeur : on quitte le moteur proposé, la fiche (○) n'est plus affichée
+  ['hp', 'u', 'in', 'rpm', 'pf', 'eff', 'i0', 'p0', 'tmax'].forEach(id => $(id).addEventListener('input', () => {
+    FICHE = null; document.querySelectorAll('#presets button').forEach(b => b.classList.remove('on')); show();
+  }));
+  $('x').addEventListener('input', show);
+  document.querySelectorAll('#loads button').forEach(b => b.addEventListener('click', () => { $('x').value = b.dataset.v; show(); }));
+  // Ouverture : un lien du cours peut choisir le moteur et la charge (?moteur=EM2555T-5&charge=100)
+  const qp = new URLSearchParams(location.search), qm = qp.get('moteur'), qc = qp.get('charge');
+  const kq = qm ? PRESETS.findIndex(p => p.nom.toUpperCase().includes(qm.toUpperCase())) : -1;
+  if (qc !== null && isFinite(+qc)) $('x').value = Math.max(0, Math.min(125, Math.round(+qc)));
+  load(kq >= 0 ? kq : 4);
+})();
+</script>
+</body>
+</html>
