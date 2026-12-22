@@ -505,7 +505,7 @@
   const qp = new URLSearchParams(location.search), qm = qp.get('moteur'), qc = qp.get('charge');
   const kq = qm ? PRESETS.findIndex(p => p.nom.toUpperCase().includes(qm.toUpperCase())) : -1;
   if (qc !== null && isFinite(+qc)) $('x').value = Math.max(0, Math.min(125, Math.round(+qc)));
-  load(kq >= 0 ? kq : 4);
+  load(kq >= 0 ? kq : 0);
 })();
 </script>
 </body>
