@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moteur à induction : simulateur universel à partir de la plaque signalétique</title>
 <style>
-  :root { --p:#1f6fd1; --qm:#c2410c; --qf:#f59e0b; --s:#15803d; --hp:#1d4ed8; --kw:#16a34a; --eta:#0f766e; --t:#be123c; --i:#7c3aed; --ink:#1f2937; --mute:#6b7280; --line:#d1d5db; --warn:#b45309; --err:#b91c1c; }
+  :root { --p:#1f6fd1; --qm:#dc2626; --qf:#a16207; --s:#15803d; --hp:#1d4ed8; --kw:#16a34a; --eta:#0f766e; --t:#be123c; --i:#7c3aed; --ink:#1f2937; --mute:#6b7280; --line:#d1d5db; --warn:#b45309; --err:#b91c1c; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--ink); background:#f6f7f9; }
   .wrap { max-width: 1000px; margin: 0 auto; padding: 20px 16px 28px; }
@@ -35,6 +35,19 @@
   .note { font-size:13px; color:var(--mute); line-height:1.5; }
   .legend span { display:inline-block; margin-right:14px; font-size:13.5px; }
   .sw { display:inline-block; width:14px; height:4px; vertical-align:middle; margin-right:5px; border-radius:2px; }
+  .fig { display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap; }
+  .figl { flex:0 0 320px; }
+  .figr { flex:1 1 440px; min-width:400px; }
+  .plaque { margin-bottom:6px; }
+  .arbre { text-align:center; margin-top:2px; }
+  .arbre span { display:block; font-size:28px; font-weight:700; color:var(--p); font-variant-numeric:tabular-nums; }
+  .arbre small { display:block; font-size:13px; color:var(--mute); }
+  .lect { margin-top:4px; font-size:13.5px; }
+  .lect div { display:flex; align-items:center; gap:7px; padding:1px 0; flex-wrap:wrap; }
+  a { overflow-wrap:anywhere; }
+  .lect .v { margin-left:auto; font-weight:bold; font-variant-numeric:tabular-nums; }
+  .lect hr { border:0; border-top:1px solid var(--line); margin:4px 0; }
+  @media (max-width: 820px) { .figl, .figr { flex:1 1 100%; min-width:0; } }
   .big { font-size:24px; font-weight:bold; }
   .kpis { display:flex; gap:20px; flex-wrap:wrap; margin-top:4px; }
   .kpis div { min-width:110px; }
@@ -52,6 +65,89 @@
 <div class="wrap">
   <h1>Moteur à induction : simulateur universel à partir de la plaque signalétique</h1>
   <div class="sub">Entrez les valeurs de la plaque de votre moteur et son courant à vide, puis faites varier la charge de l'arbre de la marche à vide à 125 % de la pleine charge. Les boutons ci-dessous chargent treize moteurs réels dont la fiche de performance ou le rapport d'essai est publié : la première rangée réunit les moteurs des exemples du cours 4, la deuxième d'autres moteurs, tous à 4 pôles, qui ont servi à vérifier le simulateur de 5 à 300 HP. Les valeurs de la fiche (○) permettent de juger la précision du simulateur.</div>
+
+  <div class="card fig">
+    <div class="figl">
+      <div class="plaque"><svg id="plq" viewBox="0 0 700 260" role="img" aria-label="Plaque signalétique du moteur"></svg></div>
+      <svg class="mot" viewBox="336 88 865 582" aria-label="Moteur à induction triphasé">
+    <defs>
+     <linearGradient id="corps" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#60a5fa"/><stop offset=".18" stop-color="#3b82f6"/>
+      <stop offset=".55" stop-color="#1d4ed8"/><stop offset="1" stop-color="#172554"/></linearGradient>
+     <linearGradient id="flasque" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/><stop offset=".5" stop-color="#1e40af"/><stop offset="1" stop-color="#111f45"/></linearGradient>
+     <linearGradient id="capot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2563eb"/><stop offset=".5" stop-color="#1b3fa8"/><stop offset="1" stop-color="#101c40"/></linearGradient>
+     <linearGradient id="arbre" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1f5f9"/><stop offset=".35" stop-color="#cbd5e1"/>
+      <stop offset=".7" stop-color="#7c8ea3"/><stop offset="1" stop-color="#475569"/></linearGradient>
+     <linearGradient id="socle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#475569"/><stop offset="1" stop-color="#1e293b"/></linearGradient>
+     <linearGradient id="boite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/><stop offset=".45" stop-color="#1d4ed8"/><stop offset="1" stop-color="#15215c"/></linearGradient>
+     <radialGradient id="ombre" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#0f172a" stop-opacity=".30"/><stop offset="1" stop-color="#0f172a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="730" cy="636" rx="430" ry="34" fill="url(#ombre)"/>
+    <rect x="372" y="556" width="690" height="26" rx="6" fill="url(#socle)"/>
+    <rect x="398" y="582" width="104" height="34" rx="5" fill="url(#socle)"/>
+    <ellipse cx="450" cy="599" rx="13" ry="8" fill="#0f172a" opacity=".55"/>
+    <rect x="980" y="582" width="104" height="34" rx="5" fill="url(#socle)"/>
+    <ellipse cx="1032" cy="599" rx="13" ry="8" fill="#0f172a" opacity=".55"/>
+    <rect x="336" y="206" width="94" height="352" rx="24" fill="url(#capot)"/>
+    <rect x="344" y="214" width="78" height="336" rx="20" fill="#1e3a8a" opacity=".55"/>
+    <path d="M 356 268 l 50 0 l -14 26 l -50 0 z" fill="#0b1536" opacity=".78"/>
+    <path d="M 356 268 l 50 0 l -3 5 l -50 0 z" fill="#93c5fd" opacity=".30"/>
+    <path d="M 356 316 l 50 0 l -14 26 l -50 0 z" fill="#0b1536" opacity=".78"/>
+    <path d="M 356 316 l 50 0 l -3 5 l -50 0 z" fill="#93c5fd" opacity=".30"/>
+    <path d="M 356 364 l 50 0 l -14 26 l -50 0 z" fill="#0b1536" opacity=".78"/>
+    <path d="M 356 364 l 50 0 l -3 5 l -50 0 z" fill="#93c5fd" opacity=".30"/>
+    <path d="M 356 412 l 50 0 l -14 26 l -50 0 z" fill="#0b1536" opacity=".78"/>
+    <path d="M 356 412 l 50 0 l -3 5 l -50 0 z" fill="#93c5fd" opacity=".30"/>
+    <path d="M 356 460 l 50 0 l -14 26 l -50 0 z" fill="#0b1536" opacity=".78"/>
+    <path d="M 356 460 l 50 0 l -3 5 l -50 0 z" fill="#93c5fd" opacity=".30"/>
+    <path d="M 356 508 l 50 0 l -14 26 l -50 0 z" fill="#0b1536" opacity=".78"/>
+    <path d="M 356 508 l 50 0 l -3 5 l -50 0 z" fill="#93c5fd" opacity=".30"/>
+    <rect x="414" y="200" width="22" height="364" rx="9" fill="#1e3a8a"/>
+    <rect x="424" y="188" width="520" height="376" rx="22" fill="url(#corps)"/>
+    <rect x="436" y="192" width="7" height="368" rx="3" fill="#0b1536" opacity=".22"/>
+    <rect x="932" y="192" width="7" height="368" rx="3" fill="#0b1536" opacity=".22"/>
+    <rect x="430" y="200" width="508" height="42" rx="16" fill="#bfdbfe" opacity=".26"/>
+    <rect x="938" y="214" width="98" height="324" rx="22" fill="url(#flasque)"/>
+    <path d="M 956 300 l 44 0 l -12 24 l -44 0 z" fill="#0b1536" opacity=".70"/>
+    <path d="M 956 300 l 44 0 l -3 5 l -44 0 z" fill="#93c5fd" opacity=".28"/>
+    <path d="M 956 344 l 44 0 l -12 24 l -44 0 z" fill="#0b1536" opacity=".70"/>
+    <path d="M 956 344 l 44 0 l -3 5 l -44 0 z" fill="#93c5fd" opacity=".28"/>
+    <path d="M 956 388 l 44 0 l -12 24 l -44 0 z" fill="#0b1536" opacity=".70"/>
+    <path d="M 956 388 l 44 0 l -3 5 l -44 0 z" fill="#93c5fd" opacity=".28"/>
+    <path d="M 956 432 l 44 0 l -12 24 l -44 0 z" fill="#0b1536" opacity=".70"/>
+    <path d="M 956 432 l 44 0 l -3 5 l -44 0 z" fill="#93c5fd" opacity=".28"/>
+    <path d="M 956 476 l 44 0 l -12 24 l -44 0 z" fill="#0b1536" opacity=".70"/>
+    <path d="M 956 476 l 44 0 l -3 5 l -44 0 z" fill="#93c5fd" opacity=".28"/>
+    <ellipse cx="1036" cy="376" rx="18" ry="140" fill="#1e40af"/>
+    <ellipse cx="1036" cy="376" rx="11" ry="86" fill="#0f1f4d" opacity=".65"/>
+    <rect x="1030" y="350" width="150" height="52" rx="10" fill="url(#arbre)"/>
+    <rect x="1082" y="344" width="46" height="12" rx="4" fill="#64748b"/>
+    <ellipse cx="1180" cy="376" rx="9" ry="26" fill="#94a3b8"/>
+    <rect x="636" y="104" width="206" height="88" rx="10" fill="url(#boite)"/>
+    <rect x="628" y="96" width="222" height="22" rx="8" fill="#2563eb"/>
+    <circle cx="652" cy="107" r="6" fill="#0b1536" opacity=".7"/>
+    <circle cx="826" cy="107" r="6" fill="#0b1536" opacity=".7"/>
+    <rect x="842" y="128" width="40" height="34" rx="8" fill="#334155"/>
+    <rect x="876" y="134" width="26" height="22" rx="6" fill="#1e293b"/>
+   </svg>
+      <div class="arbre"><span id="arbHP">—</span><small>à l'arbre</small></div>
+    </div>
+    <div class="figr">
+      <svg id="tri" viewBox="0 0 560 350" role="img" aria-label="Triangle des puissances"></svg>
+      <div class="lect">
+        <div><i class="sw" style="background:var(--qm)"></i><i>Q</i><sub>m</sub>&nbsp;magnétisante — constante<span class="v" id="LQM">—</span></div>
+        <div><i class="sw" style="background:var(--qf)"></i><i>Q</i><sub>f</sub>&nbsp;de fuite — croît avec le courant<span class="v" id="LQF">—</span></div>
+        <hr>
+        <div><b><i>Q</i>&nbsp;du côté vertical</b><span class="v" id="LQ">—</span></div>
+      </div>
+    </div>
+  </div>
 
   <div class="card">
     <h2>1. La plaque signalétique et le courant à vide</h2>
@@ -86,17 +182,7 @@
     </div>
   </div>
 
-  <div class="grid">
-    <div class="card">
-      <h2>Côté réseau : triangle des puissances</h2>
-      <svg id="tri" viewBox="0 0 560 350" role="img" aria-label="Triangle des puissances"></svg>
-      <div class="legend">
-        <span><i class="sw" style="background:var(--p)"></i><i>P</i> active absorbée</span>
-        <span><i class="sw" style="background:var(--qm)"></i><i>Q</i><sub>m</sub> magnétisante</span>
-        <span><i class="sw" style="background:var(--qf)"></i><i>Q</i><sub>f</sub> fuites</span>
-        <span><i class="sw" style="background:var(--s)"></i><i>S</i> apparente</span>
-      </div>
-    </div>
+  <div>
     <div class="card calc">
       <div class="kpis">
         <div><div class="lab">Facteur de puissance</div><div class="big" id="pfo">—</div></div>
@@ -170,13 +256,15 @@
     [7] WEG, rapport d'essai 0030002IE4, 3 kW (essai à vide : 168 W). <a href="https://static.weg.net/medias/downloadcenter/h1c/ha0/0030002IE4-Energy-Efficiency-Test-Report.pdf">https://static.weg.net/medias/downloadcenter/h1c/ha0/0030002IE4-Energy-Efficiency-Test-Report.pdf</a><br>
     [8] WEG, rapport d'essai 0370006IE3, 50 HP (essai à vide : 919 W). <a href="https://static.weg.net/medias/downloadcenter/h18/hb4/0370006IE3_Energy_Efficiency_Test_Report.pdf">https://static.weg.net/medias/downloadcenter/h18/hb4/0370006IE3_Energy_Efficiency_Test_Report.pdf</a><br>
     [9] WEG, rapport d'essai 0750002IE4, 100 HP (essai à vide : 1 517 W). <a href="https://static.weg.net/medias/downloadcenter/h70/hd5/0750002IE4_Energy_Efficiency_Test_Report.pdf">https://static.weg.net/medias/downloadcenter/h70/hd5/0750002IE4_Energy_Efficiency_Test_Report.pdf</a><br>
+    [10] Office québécois de la langue française, Grand dictionnaire terminologique, fiche « horse-power ». <a href="https://vitrinelinguistique.oqlf.gouv.qc.ca/fiche-gdt/fiche/17016520/horse-power">https://vitrinelinguistique.oqlf.gouv.qc.ca/fiche-gdt/fiche/17016520/horse-power</a><br>
     [11] Baldor-Reliance (ABB), ECP84407T-5, 200 HP, et Baldor ECP44304T-5, 300 HP, 575 V, dossiers d'information. <a href="https://www.baldor.com/api/products/ECP84407T-5/infopacket">https://www.baldor.com/api/products/ECP84407T-5/infopacket</a> ; <a href="https://www.baldor.com/api/products/ECP44304T-5/infopacket">https://www.baldor.com/api/products/ECP44304T-5/infopacket</a><br>
     [12] Baldor-Reliance (ABB), EM4458T, 50 HP, 8 pôles, 230/460 V, dossier d'information (performance à 460 V). <a href="https://www.baldor.com/api/products/EM4458T/infopacket">https://www.baldor.com/api/products/EM4458T/infopacket</a><br>
     [13] Baldor-Reliance (ABB), EM4114T-5 (2 pôles), Baldor EM2543T-5 (4 pôles) et Baldor ECP84312T-5 (6 pôles), 50 HP, 575 V, dossiers d'information. <a href="https://www.baldor.com/api/products/EM4114T-5/infopacket">https://www.baldor.com/api/products/EM4114T-5/infopacket</a> ; <a href="https://www.baldor.com/api/products/EM2543T-5/infopacket">https://www.baldor.com/api/products/EM2543T-5/infopacket</a> ; <a href="https://www.baldor.com/api/products/ECP84312T-5/infopacket">https://www.baldor.com/api/products/ECP84312T-5/infopacket</a><br>
     [14] WEG, rapport d'essai 0011008IE3, Three Phase Induction Motor, 1,1 kW, 460 V, 60 Hz, 865 tr/min (essais à 25, 50, 75 et 100 % de charge ; essai à vide : 2,13 A, 130,34 W). <a href="https://static.weg.net/medias/downloadcenter/hd7/hec/0011008IE3-Energy-Efficiency-Test-Report.pdf">https://static.weg.net/medias/downloadcenter/hd7/hec/0011008IE3-Energy-Efficiency-Test-Report.pdf</a><br>
     [15] U.S. Department of Energy, Motor Challenge, « Determining Electric Motor Load and Efficiency » (DOE/GO-10097-517), page 1. <a href="https://www.energy.gov/sites/prod/files/2014/04/f15/10097517.pdf">https://www.energy.gov/sites/prod/files/2014/04/f15/10097517.pdf</a><br>
     [16] Schneider Electric, FAQ FA377209, « What is the power factor of induction motor at full load and no load? ». <a href="https://www.se.com/eg/en/faqs/FA377209">https://www.se.com/eg/en/faqs/FA377209</a><br>
-    [10] Office québécois de la langue française, Grand dictionnaire terminologique, fiche « horse-power ». <a href="https://vitrinelinguistique.oqlf.gouv.qc.ca/fiche-gdt/fiche/17016520/horse-power">https://vitrinelinguistique.oqlf.gouv.qc.ca/fiche-gdt/fiche/17016520/horse-power</a><br>
+    [17] Eaton, « Power factor correction: a guide for the plant engineer » (SA02607001E, édition canadienne) : kVAR à tension réduite = kVAR nominaux × (tension réelle / tension nominale)², page 18 ; valeurs normalisées des condensateurs 600 V, tableau 7, page 14. <a href="https://www.eaton.com/content/dam/eaton/products/industrialcontrols-drives-automation-sensors/enclosed-control-solutions/canada/eaton-power-factor-correction-guide-plant-engineer-technical-data-sa02607001e-ca.pdf">https://www.eaton.com/content/dam/eaton/products/industrialcontrols-drives-automation-sensors/enclosed-control-solutions/canada/eaton-power-factor-correction-guide-plant-engineer-technical-data-sa02607001e-ca.pdf</a><br>
+    [18] CSA Group, CSA C22.1:24, Code canadien de l'électricité, Première partie, 26<sup>e</sup> édition (révisée en février 2026), règle 26-218 2) a), p. 214. [Visualisation gratuite pour canadiens] <a href="https://store.csastandards.org/store/product/CSA_C22.1%3A24/">https://store.csastandards.org/store/product/CSA_C22.1%3A24/</a><br>
     Les formules <i>S</i> = √(<i>P</i>² + <i>Q</i>²), <i>T</i> = <i>P</i> / ω, ω = 2π × <i>n</i> / 60 et <i>n</i><sub>s</sub> = 120 × <i>f</i> / <i>p</i> sont des lois de base de l'électrotechnique (cours 1 et cours 4). Les valeurs de la fiche (○) sont typiques et non garanties selon le fabricant.<br><br>
     Arnaldo S. Attallah, P.Eng. (retraité), M. Sc. (INRS Énergie) — Toronto, 22 décembre 2026 — Série « Du calcul au chantier », cours 4.<br>© 2026 Arnaldo S. Attallah. Tous droits réservés.
   </div>
@@ -278,6 +366,34 @@
   function nice(v) { const e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; }
   function axis(max) { const step = nice(max / 4); return { max: Math.ceil(max / step) * step, step }; }
 
+  // Plaque signalétique dessinée à partir des valeurs entrées : elle suit tous les moteurs
+  let NOMPLQ = '';
+  const PLQ = $('plq');
+  function drawPlaque() {
+    PLQ.innerHTML = '';
+    const g = n => el('g', {}), add = e => PLQ.appendChild(e);
+    add(el('rect', { x: 10, y: 10, width: 680, height: 240, rx: 14, fill: '#d1d5db', stroke: '#374151', 'stroke-width': 3 }));
+    add(el('rect', { x: 18, y: 18, width: 664, height: 224, rx: 9, fill: '#e5e7eb', stroke: '#6b7280', 'stroke-width': 1.5 }));
+    [[32, 32], [32, 228], [668, 32], [668, 228]].forEach(c =>
+      add(el('circle', { cx: c[0], cy: c[1], r: 6, fill: '#9ca3af', stroke: '#4b5563' })));
+    const t = el('text', { x: 350, y: 52, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 'bold', 'letter-spacing': 2, fill: '#111827' },
+      NOMPLQ || 'VOTRE MOTEUR'); add(t);
+    const val = id => { const v = $(id).value; if (v === '') return '—';
+      const n = +v; return isFinite(n) ? String(+n.toFixed(2)) : v; };
+    const L1 = [['HP', val('hp')], ['VOLT', val('u')], ['AMP', val('in')]];
+    const L2 = [['RPM', val('rpm')], ['HZ', '60'], ['PH', '3']];
+    const L3 = [['NEMA-NOM-EFF', val('eff')], ['PF', val('pf')]];
+    const box = (x, y, w, lab, v) => {
+      add(el('rect', { x, y, width: w, height: 48, rx: 4, fill: '#f9fafb', stroke: '#9ca3af' }));
+      add(el('text', { x: x + 10, y: y + 18, 'font-size': 12, 'font-weight': 'bold', fill: '#4b5563' }, lab));
+      add(el('text', { x: x + w - 10, y: y + 40, 'text-anchor': 'end', 'font-size': 19, 'font-weight': 'bold', fill: '#111827' }, v));
+    };
+    const W3 = 201, W2 = 307;
+    L1.forEach((c, i) => box(40 + i * (W3 + 8), 66, W3, c[0], c[1]));
+    L2.forEach((c, i) => box(40 + i * (W3 + 8), 124, W3, c[0], c[1]));
+    L3.forEach((c, i) => box(40 + i * (W2 + 6), 182, W2, c[0], c[1]));
+  }
+
   const tri = $('tri');
   function drawTri(m, full) {
     tri.innerHTML = '';
@@ -306,11 +422,6 @@
     const dq = PN < 20 ? 2 : 1;
     const lp = el('text', { x: Math.max((ox + xP) / 2, ox + 40), y: oy + 38, 'text-anchor': 'middle', 'font-size': 13, fill: 'var(--p)', 'font-weight': 'bold' });
     lp.innerHTML = `<tspan font-style="italic">P</tspan> = ${fr(m.P, dq)} kW`; tri.appendChild(lp);
-    const left = xP > 400, qx = left ? xP - 8 : xP + 8, qa = left ? 'end' : 'start';
-    const lqm = el('text', { x: qx, y: (oy + yQm) / 2 + 4, 'text-anchor': qa, 'font-size': 13, fill: 'var(--qm)', 'font-weight': 'bold' });
-    lqm.innerHTML = `<tspan font-style="italic">Q</tspan><tspan font-size="9" dy="3">m</tspan><tspan dy="-3"> = ${fr(QM, dq)} kvar</tspan>`; tri.appendChild(lqm);
-    const lqf = el('text', { x: qx, y: Math.min((yQm + yQ) / 2 + 4, yQm - 4), 'text-anchor': qa, 'font-size': 13, fill: '#b45309', 'font-weight': 'bold' });
-    lqf.innerHTML = `<tspan font-style="italic">Q</tspan><tspan font-size="9" dy="3">f</tspan><tspan dy="-3"> = ${fr(m.Qf, dq)} kvar</tspan>`; tri.appendChild(lqf);
     const steep = m.phi > 45;
     const ls = el('text', { x: steep ? xP : (ox + xP) / 2 - 10, y: steep ? yQ - 12 : (oy + yQ) / 2 - 10, 'text-anchor': steep ? 'middle' : 'end', 'font-size': 13, fill: 'var(--s)', 'font-weight': 'bold' });
     ls.innerHTML = `<tspan font-style="italic">S</tspan> = ${fr(m.S, dq)} kVA`; tri.appendChild(ls);
@@ -391,7 +502,8 @@
   }
 
   function clearAll() {
-    ['pfo', 'ib', 'pk', 'ph', 'nb', 'tb', 'eb'].forEach(id => $(id).textContent = '—');
+    ['pfo', 'ib', 'pk', 'ph', 'nb', 'tb', 'eb', 'arbHP', 'LQM', 'LQF', 'LQ'].forEach(id => $(id).textContent = '—');
+    drawPlaque();
     ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'm1', 'm2', 'm3', 'm4', 'm9', 'm10', 'm5', 'm6', 'm11', 'm8', 'm7'].forEach(id => $(id).innerHTML = '');
     $('xl').textContent = $('x').value + ' %';
     $('g2note').textContent = ''; $('lecture').innerHTML = '';
@@ -425,22 +537,34 @@
     // Banc fixe de compensation au bornier, pour PF 0,90 : Qc = P (tan phi1 - tan phi2) = Q - 0,48 P
     const TAN90 = 0.48, qc = full.Q - TAN90 * full.P;
     if (qc > 0) {
-      const NORM = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 10, 12.5, 15, 20, 25, 30, 40, 50, 60, 75, 100];
-      const qn = NORM.reduce((a, b) => Math.abs(b - qc) < Math.abs(a - qc) ? b : a);
-      const qr = full.Q - qn, sr = Math.hypot(full.P, qr), ir = sr * 1000 / (Math.sqrt(3) * U);
-      $('e8').innerHTML = `<b>Banc fixe au bornier, pour amener le moteur à ${sym('PF')} 0,90</b> (dimensionné à pleine charge) :
-        ${sym('Q', 'c')} = ${sym('Q')} − 0,48 × ${sym('P')} → ${fr(full.Q, 2)} − 0,48 × ${fr(full.P, 2)} = ${fr(qc, 2)} kvar
-        → taille normalisée <b>${fr(qn, qn < 10 ? 1 : 1)} kvar</b>. Le moteur passe alors à ${sym('PF')} ${fr(full.P / sr, 3)}
-        et son courant à pleine charge tombe de ${fr(full.I, di)} à ${fr(ir, di)} A.
-        Le 0,48 est tan(arccos 0,90) ; ${sym('Q')} vaut ${sym('P')} × tan ϕ, de sorte que
-        ${sym('Q', 'c')} = ${sym('P')} × (tan ϕ − tan ϕ visé).`;
-      // Limite d'auto-excitation : courant du banc ≤ 90 % du courant à vide (Schneider)
-      const ic = qn * 1000 / (Math.sqrt(3) * U), ilim = 0.9 * r.i0;
-      if (ic > ilim) {
-        const qlim = ilim * Math.sqrt(3) * U / 1000;
-        $('e8').innerHTML += ` <span class="w">Attention : ce banc tire ${fr(ic, 2)} A, soit plus que les 90 %
-          du courant à vide (${fr(ilim, 2)} A) au-delà desquels le moteur peut s'auto-exciter quand on l'arrête.
-          Ne pas dépasser ${fr(qlim, 1)} kvar à ses bornes.</span>`;
+      // Tension de plaque du condensateur : la tension normalisée du réseau, juste au-dessus de celle du moteur
+      const UCAP = [208, 240, 480, 600];
+      let uc = U; for (const v of UCAP) { if (v >= U) { uc = v; break; } }
+      const der = (U / uc) * (U / uc);
+      // Valeurs du catalogue (Eaton, guide SA02607001E, tableau 7)
+      const NORM = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40,
+                    45, 50, 60, 75, 80, 90, 100, 120, 125, 150, 180, 200, 240, 250, 300, 360, 400];
+      const qp = qc / der;
+      let qn = NORM[NORM.length - 1];
+      for (const v of NORM) { if (v >= qp) { qn = v; break; } }
+      const qa = qn * der;
+      const qr = full.Q - qa, sr = Math.hypot(full.P, qr), ir = sr * 1000 / (Math.sqrt(3) * U);
+      $('e8').innerHTML =
+        `<b>Banc fixe au bornier, pour amener le moteur à ${sym('PF')} 0,90</b> (dimensionné à pleine charge)` +
+        `<div>${sym('Q', 'c')} = ${sym('Q')} − 0,48 × ${sym('P')} → ${fr(full.Q, 2)} − 0,48 × ${fr(full.P, 2)} = ${fr(qc, 2)} kvar</div>` +
+        `<div>kvar de plaque = ${sym('Q', 'c')} / (${fr(U, 0)} / ${fr(uc, 0)})² → ${fr(qc, 2)} / ${fr(der, 3)} = ${fr(qp, 2)} kvar</div>` +
+        `<div>valeur supérieure du catalogue → <b>${fr(qn, 1)} kvar</b>, soit ${fr(qn, 1)} × ${fr(der, 3)} = ${fr(qa, 2)} kvar aux bornes du moteur</div>` +
+        `<div>le moteur passe à ${sym('PF')} ${fr(full.P / sr, 3)} et son courant de pleine charge, de ${fr(full.I, di)} à ${fr(ir, di)} A</div>` +
+        `<div class="note" style="white-space:normal;margin-top:4px">Le 0,48 est tan(arccos 0,90) : ${sym('Q')} vaut ${sym('P')} × tan ϕ,
+         de sorte que ${sym('Q', 'c')} = ${sym('P')} × (tan ϕ − tan ϕ visé). Un condensateur ne donne ses kvar qu'à la tension inscrite
+         sur sa propre plaque, et ces kvar varient comme le carré de la tension [17] : sur un réseau de ${fr(uc, 0)} V il est marqué
+         ${fr(uc, 0)} V, et à ${fr(U, 0)} V il n'en rend que ${fr(der, 3)}. On prend donc au catalogue la valeur immédiatement
+         supérieure, jamais la plus proche.</div>`;
+      // Plafond du Code : le banc ne doit pas dépasser la puissance réactive à vide (CSA C22.1:24, règle 26-218 2) a))
+      if (qa > r.q0) {
+        $('e8').innerHTML += `<div class="w" style="white-space:normal;margin-top:4px">Attention : ce banc donne ${fr(qa, 2)} kvar, plus que les ${fr(r.q0, 2)} kvar
+          que le moteur demande à vide. La règle 26-218 2) a) du Code ne le permet pas [18] : c'est sous ce plafond seulement
+          que le moteur ne peut pas s'exciter sur son condensateur une fois le démarreur ouvert.</div>`;
       }
     }
     $('pk').textContent = fr(m.Pm, dk) + ' kW';
@@ -464,6 +588,11 @@
     $('m7').innerHTML = m.Pm > 0
       ? `η = ${sym('P', 'méca')} / ${sym('P')} → ${fr(m.Pm, dk)} / ${fr(m.P, dk)} = ${fr(m.eta * 100, 1)} %`
       : `η = ${sym('P', 'méca')} / ${sym('P')} → à vide, toute la puissance absorbée (${fr(m.P, 3)} kW) part en pertes`;
+    drawPlaque();
+    $('arbHP').textContent = fr(m.Pm / HPW, dh) + ' HP';
+    $('LQM').textContent = fr(QM, 2) + ' kvar';
+    $('LQF').textContent = fr(m.Qf, 2) + ' kvar';
+    $('LQ').textContent = fr(m.Q, 2) + ' kvar';
     drawTri(m, top);
     dualChart($('g1'), m, x);
     lecture();
@@ -480,6 +609,7 @@
     $('hp').value = p.hp; $('u').value = p.u; $('in').value = p.i; $('rpm').value = p.rpm; $('pf').value = p.pf; $('eff').value = p.eff;
     $('i0').value = p.i0; $('p0').value = p.p0 || ''; $('tmax').value = p.tmax || '';
     FICHE = p.fiche;
+    { const mm = p.nom.match(/\(([^)]*)\)\s*$/); NOMPLQ = mm ? mm[1] : p.nom; }
     document.querySelectorAll('#presets button').forEach((b, j) => b.classList.toggle('on', j === k));
     show();
   }
@@ -491,13 +621,13 @@
   const custom = document.createElement('button'); custom.textContent = 'Votre moteur (effacer)'; rangee(3).appendChild(custom);
   custom.addEventListener('click', () => {
     ['hp', 'u', 'in', 'rpm', 'pf', 'eff', 'i0', 'p0', 'tmax'].forEach(id => $(id).value = '');
-    FICHE = null;
+    FICHE = null; NOMPLQ = '';
     document.querySelectorAll('#presets button').forEach(b => b.classList.remove('on')); custom.classList.add('on');
     show();
   });
   // Toute modification d'une valeur : on quitte le moteur proposé, la fiche (○) n'est plus affichée
   ['hp', 'u', 'in', 'rpm', 'pf', 'eff', 'i0', 'p0', 'tmax'].forEach(id => $(id).addEventListener('input', () => {
-    FICHE = null; document.querySelectorAll('#presets button').forEach(b => b.classList.remove('on')); show();
+    FICHE = null; NOMPLQ = ''; document.querySelectorAll('#presets button').forEach(b => b.classList.remove('on')); show();
   }));
   $('x').addEventListener('input', show);
   document.querySelectorAll('#loads button').forEach(b => b.addEventListener('click', () => { $('x').value = b.dataset.v; show(); }));
