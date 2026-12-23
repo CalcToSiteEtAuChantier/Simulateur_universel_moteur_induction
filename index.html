@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moteur à induction : simulateur universel à partir de la plaque signalétique</title>
 <style>
-  :root { --p:#1f6fd1; --qm:#dc2626; --qf:#a16207; --s:#15803d; --hp:#1d4ed8; --kw:#16a34a; --eta:#0f766e; --t:#be123c; --i:#7c3aed; --ink:#1f2937; --mute:#6b7280; --line:#d1d5db; --warn:#b45309; --err:#b91c1c; }
+  :root { --p:#1f6fd1; --pertes:#93c5fd; --qm:#8C1D40; --qf:#D97706; --s:#15803d; --hp:#1d4ed8; --kw:#16a34a; --eta:#0f766e; --t:#be123c; --i:#7c3aed; --ink:#1f2937; --mute:#6b7280; --line:#d1d5db; --warn:#b45309; --err:#b91c1c; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--ink); background:#f6f7f9; }
   .wrap { max-width: 1000px; margin: 0 auto; padding: 20px 16px 28px; }
@@ -141,6 +141,11 @@
     <div class="figr">
       <svg id="tri" viewBox="0 0 560 350" role="img" aria-label="Triangle des puissances"></svg>
       <div class="lect">
+        <div><i class="sw" style="background:var(--p)"></i><i>P</i><sub>méca</sub>&nbsp;à l'arbre<span class="v" id="LPM">—</span></div>
+        <div><i class="sw" style="background:var(--pertes)"></i>pertes dans le moteur<span class="v" id="LPE">—</span></div>
+        <hr>
+        <div><b><i>P</i>&nbsp;du côté horizontal</b><span class="v" id="LP">—</span></div>
+        <hr>
         <div><i class="sw" style="background:var(--qm)"></i><i>Q</i><sub>m</sub>&nbsp;magnétisante — constante<span class="v" id="LQM">—</span></div>
         <div><i class="sw" style="background:var(--qf)"></i><i>Q</i><sub>f</sub>&nbsp;de fuite — croît avec le courant<span class="v" id="LQF">—</span></div>
         <hr>
@@ -412,7 +417,9 @@
       tri.appendChild(el('text', { x: ox - 9, y: oy - v * sc + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#6b7280' }, fr(v, v < 10 ? 1 : 0)));
     }
     const xP = ox + m.P * sc, yQm = oy - QM * sc, yQ = oy - m.Q * sc;
-    tri.appendChild(el('line', { x1: ox, y1: oy, x2: xP, y2: oy, stroke: 'var(--p)', 'stroke-width': 5 }));
+    const xPm = ox + m.Pm * sc;
+    tri.appendChild(el('line', { x1: ox, y1: oy, x2: xPm, y2: oy, stroke: 'var(--p)', 'stroke-width': 5 }));
+    tri.appendChild(el('line', { x1: xPm, y1: oy, x2: xP, y2: oy, stroke: 'var(--pertes)', 'stroke-width': 5 }));
     tri.appendChild(el('line', { x1: xP, y1: oy, x2: xP, y2: yQm, stroke: 'var(--qm)', 'stroke-width': 5 }));
     tri.appendChild(el('line', { x1: xP, y1: yQm, x2: xP, y2: yQ, stroke: 'var(--qf)', 'stroke-width': 5 }));
     tri.appendChild(el('line', { x1: ox, y1: oy, x2: xP, y2: yQ, stroke: 'var(--s)', 'stroke-width': 4 }));
@@ -502,7 +509,7 @@
   }
 
   function clearAll() {
-    ['pfo', 'ib', 'pk', 'ph', 'nb', 'tb', 'eb', 'arbHP', 'LQM', 'LQF', 'LQ'].forEach(id => $(id).textContent = '—');
+    ['pfo', 'ib', 'pk', 'ph', 'nb', 'tb', 'eb', 'arbHP', 'LPM', 'LPE', 'LP', 'LQM', 'LQF', 'LQ'].forEach(id => $(id).textContent = '—');
     drawPlaque();
     ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'm1', 'm2', 'm3', 'm4', 'm9', 'm10', 'm5', 'm6', 'm11', 'm8', 'm7'].forEach(id => $(id).innerHTML = '');
     $('xl').textContent = $('x').value + ' %';
@@ -590,6 +597,9 @@
       : `η = ${sym('P', 'méca')} / ${sym('P')} → à vide, toute la puissance absorbée (${fr(m.P, 3)} kW) part en pertes`;
     drawPlaque();
     $('arbHP').textContent = fr(m.Pm / HPW, dh) + ' HP';
+    $('LPM').textContent = fr(m.Pm, dk) + ' kW';
+    $('LPE').textContent = fr(m.pertes, 2) + ' kW';
+    $('LP').textContent = fr(m.P, dk) + ' kW';
     $('LQM').textContent = fr(QM, 2) + ' kvar';
     $('LQF').textContent = fr(m.Qf, 2) + ' kvar';
     $('LQ').textContent = fr(m.Q, 2) + ' kvar';
