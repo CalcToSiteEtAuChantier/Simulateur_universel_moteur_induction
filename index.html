@@ -567,14 +567,14 @@
       $('e8').innerHTML =
         `<b>Banc fixe au bornier, pour amener le moteur \u00e0 ${sym('PF')} 0,90</b> (dimensionn\u00e9 \u00e0 pleine charge)` +
         `<div>${sym('Q', 'c')} = ${sym('Q')} \u2212 0,48 \u00d7 ${sym('P')} \u2192 ${fr(full.Q, 2)} \u2212 0,48 \u00d7 ${fr(full.P, 2)} = ${fr(qc, 2)} kvar</div>` +
-        `<div>kvar de plaque = ${sym('Q', 'c')} / (${fr(U, 0)} / ${fr(uc, 0)})\u00b2 \u2192 ${fr(qc, 2)} / ${fr(der, 3)} = ${fr(qp, 2)} kvar</div>`;
+        `<div>kvar de plaque = ${sym('Q', 'c')} / (${fr(U, 0)} / ${fr(uc, 0)})\u00b2 \u2192 ${fr(qc, 2)} / ${fr(der, 4)} = ${fr(qp, 2)} kvar</div>`;
       if (none) {
         $('e8').innerHTML += `<div class="w" style="white-space:normal;margin-top:4px">Aucune valeur du catalogue ne respecte le plafond de
           ${fr(r.q0, 2)} kvar : sur ce moteur, le Code n'autorise pas de banc au bornier (r\u00e8gle 26-218 2) a)) [18].
           La compensation se fait alors en amont, du c\u00f4t\u00e9 ligne du d\u00e9marreur [17].</div>`;
       } else {
         $('e8').innerHTML +=
-          `<div>${down ? 'valeur retenue au catalogue' : 'valeur sup\u00e9rieure du catalogue'} \u2192 <b>${fr(qn, 1)} kvar</b>, soit ${fr(qn, 1)} \u00d7 ${fr(der, 3)} = ${fr(qa, 2)} kvar aux bornes du moteur</div>` +
+          `<div>${down ? 'valeur retenue au catalogue' : 'valeur sup\u00e9rieure du catalogue'} \u2192 <b>${fr(qn, 1)} kvar</b>, soit ${fr(qn, 1)} \u00d7 ${fr(der, 4)} = ${fr(qa, 2)} kvar aux bornes du moteur</div>` +
           `<div>le moteur passe \u00e0 ${sym('PF')} ${fr(full.P / sr, 3)} et son courant de pleine charge, de ${fr(full.I, di)} \u00e0 ${fr(ir, di)} A</div>`;
         if (down) {
           $('e8').innerHTML += `<div class="w" style="white-space:normal;margin-top:4px">La valeur sup\u00e9rieure du catalogue, ${fr(qup, 1)} kvar,
@@ -588,7 +588,7 @@
         `<div class="note" style="white-space:normal;margin-top:4px">Le 0,48 est tan(arccos 0,90) : ${sym('Q')} vaut ${sym('P')} \u00d7 tan \u03d5,
          de sorte que ${sym('Q', 'c')} = ${sym('P')} \u00d7 (tan \u03d5 \u2212 tan \u03d5 vis\u00e9). Un condensateur ne donne ses kvar qu'\u00e0 la tension inscrite
          sur sa propre plaque, et ces kvar varient comme le carr\u00e9 de la tension [17] : sur un r\u00e9seau de ${fr(uc, 0)} V il est marqu\u00e9
-         ${fr(uc, 0)} V, et \u00e0 ${fr(U, 0)} V il n'en rend que ${fr(der, 3)}. On prend donc au catalogue la valeur imm\u00e9diatement
+         ${fr(uc, 0)} V, et \u00e0 ${fr(U, 0)} V il n'en rend que ${fr(der, 4)}. On prend donc au catalogue la valeur imm\u00e9diatement
          sup\u00e9rieure, jamais la plus proche \u2014 mais le plafond du Code passe avant la cible.</div>`;
     }
     $('pk').textContent = fr(m.Pm, dk) + ' kW';
