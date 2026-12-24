@@ -269,9 +269,9 @@
     [15] U.S. Department of Energy, Motor Challenge, « Determining Electric Motor Load and Efficiency » (DOE/GO-10097-517), page 1. <a href="https://www.energy.gov/sites/prod/files/2014/04/f15/10097517.pdf">https://www.energy.gov/sites/prod/files/2014/04/f15/10097517.pdf</a><br>
     [16] Schneider Electric, FAQ FA377209, « What is the power factor of induction motor at full load and no load? ». <a href="https://www.se.com/eg/en/faqs/FA377209">https://www.se.com/eg/en/faqs/FA377209</a><br>
     [17] Eaton, « Power factor correction: a guide for the plant engineer » (SA02607001E, édition canadienne) : kVAR à tension réduite = kVAR nominaux × (tension réelle / tension nominale)², page 18 ; valeurs normalisées des condensateurs 600 V, tableau 7, page 14. <a href="https://www.eaton.com/content/dam/eaton/products/industrialcontrols-drives-automation-sensors/enclosed-control-solutions/canada/eaton-power-factor-correction-guide-plant-engineer-technical-data-sa02607001e-ca.pdf">https://www.eaton.com/content/dam/eaton/products/industrialcontrols-drives-automation-sensors/enclosed-control-solutions/canada/eaton-power-factor-correction-guide-plant-engineer-technical-data-sa02607001e-ca.pdf</a><br>
-    [18] CSA Group, CSA C22.1:24, Code canadien de l'électricité, Première partie, 26<sup>e</sup> édition (révisée en février 2026), règle 26-218 2) a), p. 214. [Visualisation gratuite pour canadiens] <a href="https://store.csastandards.org/store/product/CSA_C22.1%3A24/">https://store.csastandards.org/store/product/CSA_C22.1%3A24/</a><br>
+    [18] CSA Group, CSA C22.1:24, Code canadien de l'électricité, Première partie, 26<sup>e</sup> édition (révisée en février 2026), article 26-218 2) a), p. 214. [Visualisation gratuite pour canadiens] <a href="https://store.csastandards.org/store/product/CSA_C22.1%3A24/">https://store.csastandards.org/store/product/CSA_C22.1%3A24/</a><br>
     Les formules <i>S</i> = √(<i>P</i>² + <i>Q</i>²), <i>T</i> = <i>P</i> / ω, ω = 2π × <i>n</i> / 60 et <i>n</i><sub>s</sub> = 120 × <i>f</i> / <i>p</i> sont des lois de base de l'électrotechnique (cours 1 et cours 4). Les valeurs de la fiche (○) sont typiques et non garanties selon le fabricant.<br><br>
-    Arnaldo S. Attallah, P.Eng. (retraité), M. Sc. (INRS Énergie) — Toronto, 23 décembre 2026 — Série « Du calcul au chantier », cours 4.<br>© 2026 Arnaldo S. Attallah. Tous droits réservés.
+    Arnaldo S. Attallah, P.Eng. (retraité), M. Sc. (INRS Énergie) — Toronto, 24 décembre 2026 — Série « Du calcul au chantier », cours 4.<br>© 2026 Arnaldo S. Attallah. Tous droits réservés.
   </div>
 </div>
 
@@ -570,7 +570,7 @@
         `<div>kvar de plaque = ${sym('Q', 'c')} / (${fr(U, 0)} / ${fr(uc, 0)})\u00b2 \u2192 ${fr(qc, 2)} / ${fr(der, 4)} = ${fr(qp, 2)} kvar</div>`;
       if (none) {
         $('e8').innerHTML += `<div class="w" style="white-space:normal;margin-top:4px">Aucune valeur du catalogue ne respecte le plafond de
-          ${fr(r.q0, 2)} kvar : sur ce moteur, le Code n'autorise pas de banc au bornier (r\u00e8gle 26-218 2) a)) [18].
+          ${fr(r.q0, 2)} kvar : sur ce moteur, le Code n'autorise pas de banc au bornier (article 26-218 2) a)) [18].
           La compensation se fait alors en amont, du c\u00f4t\u00e9 ligne du d\u00e9marreur [17].</div>`;
       } else {
         $('e8').innerHTML +=
@@ -579,7 +579,7 @@
         if (down) {
           $('e8').innerHTML += `<div class="w" style="white-space:normal;margin-top:4px">La valeur sup\u00e9rieure du catalogue, ${fr(qup, 1)} kvar,
             donnerait ${fr(qup * der, 2)} kvar aux bornes du moteur, plus que les ${fr(r.q0, 2)} kvar qu'il demande \u00e0 vide :
-            la r\u00e8gle 26-218 2) a) du Code ne la permet pas [18]. Le banc retenu est donc la valeur du dessous, ${fr(qn, 1)} kvar,
+            l'article 26-218 2) a) du Code ne la permet pas [18]. Le banc retenu est donc la valeur du dessous, ${fr(qn, 1)} kvar,
             et le facteur de puissance reste un peu sous la cible. C'est sous ce plafond seulement que le moteur ne peut pas
             s'exciter sur son condensateur une fois le d\u00e9marreur ouvert.</div>`;
         }
