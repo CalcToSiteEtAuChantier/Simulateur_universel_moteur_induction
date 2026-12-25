@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Induction motor: universal simulator from the nameplate</title>
+<style>
+  :root { --p:#1f6fd1; --pertes:#93c5fd; --qm:#8C1D40; --qf:#D97706; --s:#15803d; --hp:#1d4ed8; --kw:#16a34a; --eta:#0f766e; --t:#be123c; --i:#7c3aed; --ink:#1f2937; --mute:#6b7280; --line:#d1d5db; --warn:#b45309; --err:#b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--ink); background:#f6f7f9; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 20px 16px 28px; }
+  h1 { font-size: 21px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  .sub { color:var(--mute); font-size: 14px; margin-bottom: 14px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+  .form { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px 14px; }
+  @media (max-width: 820px) { .form { grid-template-columns: 1fr 1fr; } }
+  .form label { display:block; font-size:12.5px; color:var(--mute); margin-bottom:3px; }
+  .form input { width:100%; font: inherit; font-size:15px; padding:5px 7px; border:1px solid var(--line); border-radius:6px; }
+  .form input:disabled { background:#f3f4f6; color:#9ca3af; }
+  .chk { font-size:13px; color:var(--ink); margin-top:4px; display:flex; gap:6px; align-items:center; }
+  .chk input { width:auto; }
+  .ctrl { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .ctrl label { font-weight:bold; font-size:15px; }
+  input[type=range] { flex:1; min-width:240px; accent-color: var(--p); height: 28px; }
+  .load { font-size:22px; font-weight:bold; min-width:86px; text-align:right; }
+  .grid { display:grid; grid-template-columns: 1.3fr 1fr; gap:14px; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  @media (max-width: 820px) { .grid, .grid2 { grid-template-columns: 1fr; } }
+  svg { width:100%; height:auto; display:block; }
+  .calc { font-size:14.5px; line-height:1.75; }
+  .calc div.l { white-space: nowrap; overflow-x:auto; }
+  i { font-style: italic; }
+  sub { font-size: 72%; font-style: normal; }
+  .note { font-size:13px; color:var(--mute); line-height:1.5; }
+  .legend span { display:inline-block; margin-right:14px; font-size:13.5px; }
+  .sw { display:inline-block; width:14px; height:4px; vertical-align:middle; margin-right:5px; border-radius:2px; }
+  .fig { display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap; }
+  .figl { flex:0 0 320px; }
+  .figr { flex:1 1 440px; min-width:400px; }
+  .plaque { margin-bottom:6px; }
+  .arbre { text-align:center; margin-top:2px; }
+  .arbre span { display:block; font-size:28px; font-weight:700; color:var(--p); font-variant-numeric:tabular-nums; }
+  .arbre small { display:block; font-size:13px; color:var(--mute); }
+  .lect { margin-top:4px; font-size:13.5px; }
+  .lect div { display:flex; align-items:center; gap:7px; padding:1px 0; flex-wrap:wrap; }
+  a { overflow-wrap:anywhere; }
+  .lect .v { margin-left:auto; font-weight:bold; font-variant-numeric:tabular-nums; }
+  .lect hr { border:0; border-top:1px solid var(--line); margin:4px 0; }
+  @media (max-width: 820px) { .figl, .figr { flex:1 1 100%; min-width:0; } }
+  .big { font-size:24px; font-weight:bold; }
+  .kpis { display:flex; gap:20px; flex-wrap:wrap; margin-top:4px; }
+  .kpis div { min-width:110px; }
+  .lab { color:var(--mute); font-size:12.5px; }
+  .btns button { font: inherit; font-size:13px; padding:5px 10px; margin:4px 6px 0 0; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; }
+  .btns button:hover, .btns button.on { border-color: var(--p); }
+  .btns button.on { background:#eef4fd; }
+  .btns .grp { font-size:12px; font-weight:bold; color:var(--mute); margin:10px 0 0; }
+  hr { border:none; border-top:1px solid var(--line); margin:10px 0; }
+  #msg { font-size:13.5px; line-height:1.6; }
+  #msg .w { color:var(--warn); } #msg .e { color:var(--err); font-weight:bold; } #msg .ok { color:var(--s); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Induction motor: universal simulator from the nameplate</h1>
+  <div class="sub">Enter the nameplate values of your motor and its no-load current, then vary the shaft load from no load to 125% of full load. The buttons below load thirteen real motors whose performance data sheet or test report is published: the first row gathers the motors of the examples of course 4, the second other motors, all 4-pole, which were used to verify the simulator from 5 to 300 HP. The data sheet values (○) let you judge the accuracy of the simulator.</div>
+
+  <div class="card fig">
+    <div class="figl">
+      <div class="plaque"><svg id="plq" viewBox="0 0 700 260" role="img" aria-label="Motor nameplate"></svg></div>
+      <svg class="mot" viewBox="336 88 865 582" aria-label="Three-phase induction motor">
+    <defs>
+     <linearGradient id="corps" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#60a5fa"/><stop offset=".18" stop-color="#3b82f6"/>
+      <stop offset=".55" stop-color="#1d4ed8"/><stop offset="1" stop-color="#172554"/></linearGradient>
+     <linearGradient id="flasque" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/><stop offset=".5" stop-color="#1e40af"/><stop offset="1" stop-color="#111f45"/></linearGradient>
+     <linearGradient id="capot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2563eb"/><stop offset=".5" stop-color="#1b3fa8"/><stop offset="1" stop-color="#101c40"/></linearGradient>
+     <linearGradient id="arbre" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1f5f9"/><stop offset=".35" stop-color="#cbd5e1"/>
+      <stop offset=".7" stop-color="#7c8ea3"/><stop offset="1" stop-color="#475569"/></linearGradient>
+     <linearGradient id="socle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#475569"/><stop offset="1" stop-color="#1e293b"/></linearGradient>
+     <linearGradient id="boite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/><stop offset=".45" stop-color="#1d4ed8"/><stop offset="1" stop-color="#15215c"/></linearGradient>
+     <radialGradient id="ombre" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#0f172a" stop-opacity=".30"/><stop offset="1" stop-color="#0f172a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="730" cy="636" rx="430" ry="34" fill="url(#ombre)"/>
+    <rect x="372" y="556" width="690" height="26" rx="6" fill="url(#socle)"/>
+    <rect x="398" y="582" width="104" height="34" rx="5" fill="url(#socle)"/>
+    <ellipse cx="450" cy="599" rx="13" ry="8" fill="#0f172a" opacity=".55"/>
+    <rect x="980" y="582" width="104" height="34" rx="5" fill="url(#socle)"/>
+    <ellipse cx="1032" cy="599" rx="13" ry="8" fill="#0f172a" opacity=".55"/>
+    <rect x="336" y="206" width="94" height="352" rx="24" fill="url(#capot)"/>
+    <rect x="344" y="214" width="78" height="336" rx="20" fill="#1e3a8a" opacity=".55"/>
+    <path d="M 356 268 l 50 0 l -14 26 l -50 0 z" fill="#0b1536" opacity=".78"/>
+    <path d="M 356 268 l 50 0 l -3 5 l -50 0 z" fill="#93c5fd" opacity=".30"/>
+    <path d="M 356 316 l 50 0 l -14 26 l -50 0 z" fill="#0b1536" opacity=".78"/>
+    <path d="M 356 316 l 50 0 l -3 5 l -50 0 z" fill="#93c5fd" opacity=".30"/>
+    <path d="M 356 364 l 50 0 l -14 26 l -50 0 z" fill="#0b1536" opacity=".78"/>
+    <path d="M 356 364 l 50 0 l -3 5 l -50 0 z" fill="#93c5fd" opacity=".30"/>
+    <path d="M 356 412 l 50 0 l -14 26 l -50 0 z" fill="#0b1536" opacity=".78"/>
+    <path d="M 356 412 l 50 0 l -3 5 l -50 0 z" fill="#93c5fd" opacity=".30"/>
+    <path d="M 356 460 l 50 0 l -14 26 l -50 0 z" fill="#0b1536" opacity=".78"/>
+    <path d="M 356 460 l 50 0 l -3 5 l -50 0 z" fill="#93c5fd" opacity=".30"/>
+    <path d="M 356 508 l 50 0 l -14 26 l -50 0 z" fill="#0b1536" opacity=".78"/>
+    <path d="M 356 508 l 50 0 l -3 5 l -50 0 z" fill="#93c5fd" opacity=".30"/>
+    <rect x="414" y="200" width="22" height="364" rx="9" fill="#1e3a8a"/>
+    <rect x="424" y="188" width="520" height="376" rx="22" fill="url(#corps)"/>
+    <rect x="436" y="192" width="7" height="368" rx="3" fill="#0b1536" opacity=".22"/>
+    <rect x="932" y="192" width="7" height="368" rx="3" fill="#0b1536" opacity=".22"/>
+    <rect x="430" y="200" width="508" height="42" rx="16" fill="#bfdbfe" opacity=".26"/>
+    <rect x="938" y="214" width="98" height="324" rx="22" fill="url(#flasque)"/>
+    <path d="M 956 300 l 44 0 l -12 24 l -44 0 z" fill="#0b1536" opacity=".70"/>
+    <path d="M 956 300 l 44 0 l -3 5 l -44 0 z" fill="#93c5fd" opacity=".28"/>
+    <path d="M 956 344 l 44 0 l -12 24 l -44 0 z" fill="#0b1536" opacity=".70"/>
+    <path d="M 956 344 l 44 0 l -3 5 l -44 0 z" fill="#93c5fd" opacity=".28"/>
+    <path d="M 956 388 l 44 0 l -12 24 l -44 0 z" fill="#0b1536" opacity=".70"/>
+    <path d="M 956 388 l 44 0 l -3 5 l -44 0 z" fill="#93c5fd" opacity=".28"/>
+    <path d="M 956 432 l 44 0 l -12 24 l -44 0 z" fill="#0b1536" opacity=".70"/>
+    <path d="M 956 432 l 44 0 l -3 5 l -44 0 z" fill="#93c5fd" opacity=".28"/>
+    <path d="M 956 476 l 44 0 l -12 24 l -44 0 z" fill="#0b1536" opacity=".70"/>
+    <path d="M 956 476 l 44 0 l -3 5 l -44 0 z" fill="#93c5fd" opacity=".28"/>
+    <ellipse cx="1036" cy="376" rx="18" ry="140" fill="#1e40af"/>
+    <ellipse cx="1036" cy="376" rx="11" ry="86" fill="#0f1f4d" opacity=".65"/>
+    <rect x="1030" y="350" width="150" height="52" rx="10" fill="url(#arbre)"/>
+    <rect x="1082" y="344" width="46" height="12" rx="4" fill="#64748b"/>
+    <ellipse cx="1180" cy="376" rx="9" ry="26" fill="#94a3b8"/>
+    <rect x="636" y="104" width="206" height="88" rx="10" fill="url(#boite)"/>
+    <rect x="628" y="96" width="222" height="22" rx="8" fill="#2563eb"/>
+    <circle cx="652" cy="107" r="6" fill="#0b1536" opacity=".7"/>
+    <circle cx="826" cy="107" r="6" fill="#0b1536" opacity=".7"/>
+    <rect x="842" y="128" width="40" height="34" rx="8" fill="#334155"/>
+    <rect x="876" y="134" width="26" height="22" rx="6" fill="#1e293b"/>
+   </svg>
+      <div class="arbre"><span id="arbHP">—</span><small>at the shaft</small></div>
+    </div>
+    <div class="figr">
+      <svg id="tri" viewBox="0 0 560 350" role="img" aria-label="Power triangle"></svg>
+      <div class="lect">
+        <div><i class="sw" style="background:var(--p)"></i><i>P</i><sub>mech</sub>&nbsp;at the shaft<span class="v" id="LPM">—</span></div>
+        <div><i class="sw" style="background:var(--pertes)"></i>losses in the motor<span class="v" id="LPE">—</span></div>
+        <hr>
+        <div><b><i>P</i>&nbsp;on the horizontal side</b><span class="v" id="LP">—</span></div>
+        <hr>
+        <div><i class="sw" style="background:var(--qm)"></i><i>Q</i><sub>m</sub>&nbsp;magnetizing — constant<span class="v" id="LQM">—</span></div>
+        <div><i class="sw" style="background:var(--qf)"></i><i>Q</i><sub>f</sub>&nbsp;leakage — grows with the current<span class="v" id="LQF">—</span></div>
+        <hr>
+        <div><b><i>Q</i>&nbsp;on the vertical side</b><span class="v" id="LQ">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1. The nameplate and the no-load current</h2>
+    <div class="btns" id="presets"></div>
+    <hr>
+    <div class="form">
+      <div><label for="hp">Power (HP)</label><input id="hp" type="number" step="any" min="1"></div>
+      <div><label for="u">Nameplate voltage <i>U</i> (V)</label><input id="u" type="number" step="any" min="100"></div>
+      <div><label for="in">Nameplate current <i>I</i> (A)</label><input id="in" type="number" step="any" min="0.1"></div>
+      <div><label for="rpm">Nameplate speed <i>n</i> (rpm)</label><input id="rpm" type="number" step="any" min="100"></div>
+      <div><label for="pf">Nameplate power factor (%)</label><input id="pf" type="number" step="any" min="10" max="100"></div>
+      <div><label for="eff">Nameplate efficiency (%)</label><input id="eff" type="number" step="any" min="50" max="99.9"></div>
+      <div><label for="i0">No-load current <i>I</i><sub>0</sub> (A)</label><input id="i0" type="number" step="any" min="0.1">
+        <div class="chk" id="i0note"></div></div>
+      <div><label for="p0">No-load losses <i>P</i><sub>0</sub> (kW)</label><input id="p0" type="number" step="any" min="0">
+        <div class="chk" id="p0note"></div></div>
+      <div><label for="tmax">Breakdown torque (lb-ft), optional</label><input id="tmax" type="number" step="any" min="0" placeholder="manufacturer’s data sheet"></div>
+      <div><label>Frequency</label><input value="60 Hz" disabled></div>
+    </div>
+    <hr>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctrl">
+      <label for="x">Shaft load</label>
+      <input id="x" type="range" min="0" max="125" step="1" value="50" aria-label="Shaft load in percent">
+      <div class="load" id="xl">50%</div>
+    </div>
+    <div class="btns" id="loads">
+      <button data-v="0">No load</button><button data-v="25">25%</button><button data-v="50">50%</button><button data-v="75">75%</button><button data-v="100">Full load</button><button data-v="125">125%</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="card calc">
+      <div class="kpis">
+        <div><div class="lab">Power factor</div><div class="big" id="pfo">—</div></div>
+        <div><div class="lab">Line current</div><div class="big" id="ib">—</div></div>
+      </div>
+      <hr>
+      <div class="l" id="e1"></div><div class="l" id="e2"></div><div class="l" id="e3"></div><div class="l" id="e4"></div><div class="l" id="e5"></div><div class="l" id="e6"></div><div class="l" id="e7"></div><div class="l" id="e8"></div>
+    </div>
+  </div>
+
+  <div class="card calc">
+    <h2>Shaft side: mechanical power, HP and torque</h2>
+    <div class="kpis">
+      <div><div class="lab">Shaft power</div><div class="big" id="pk" style="color:var(--kw)">—</div></div>
+      <div><div class="lab">In horsepower</div><div class="big" id="ph" style="color:var(--hp)">—</div></div>
+      <div><div class="lab">Speed</div><div class="big" id="nb">—</div></div>
+      <div><div class="lab">Torque</div><div class="big" id="tb" style="color:var(--t)">—</div></div>
+      <div><div class="lab">Efficiency</div><div class="big" id="eb" style="color:var(--eta)">—</div></div>
+    </div>
+    <hr>
+    <div class="l" id="m1"></div><div class="l" id="m2"></div><div class="l" id="m3"></div><div class="l" id="m4"></div><div class="l" id="m9"></div><div class="l" id="m10"></div><div class="l" id="m5"></div><div class="l" id="m6"></div><div class="l" id="m11"></div><div class="l" id="m8"></div><div class="l" id="m7"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Line current versus load</h2>
+      <svg id="g5" viewBox="0 0 460 260" role="img" aria-label="Line current versus load"></svg>
+      <div class="legend"><span>Curve: simulator; ○: manufacturer’s data sheet</span></div>
+    </div>
+    <div class="card">
+      <h2>Power factor versus load</h2>
+      <svg id="g3" viewBox="0 0 460 260" role="img" aria-label="Power factor versus load"></svg>
+      <div class="legend"><span>Curve: simulator; ○: manufacturer’s data sheet</span></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Efficiency versus load</h2>
+      <svg id="g4" viewBox="0 0 460 260" role="img" aria-label="Efficiency versus load"></svg>
+      <div class="legend"><span>Curve: simulator; ○: manufacturer’s data sheet</span></div>
+    </div>
+    <div class="card">
+      <h2>Shaft torque</h2>
+      <svg id="g2" viewBox="0 0 460 260" role="img" aria-label="Shaft torque versus load"></svg>
+      <div class="legend"><span><i class="sw" style="background:var(--t)"></i>torque (N·m)</span></div>
+      <div class="note" id="g2note"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Shaft power: kW and HP</h2>
+      <svg id="g1" viewBox="0 0 460 260" role="img" aria-label="Shaft power in kW and in HP versus load"></svg>
+      <div class="legend"><span style="color:var(--kw)"><b>Left axis: kW</b></span><span style="color:var(--hp)"><b>Right axis: HP</b></span><span>A single curve: the same power read in two units (1 HP = 0.746 kW).</span></div>
+    </div>
+    <div class="card note" id="lecture"></div>
+  </div>
+
+  <div class="card note">
+    <b>What the simulator does.</b> This is the simulator of course 4: it calculates every quantity of a three-phase induction motor from its nameplate values and its no-load current, whether you take them from the buttons or enter them yourself. At full load, the nameplate gives the active power drawn <i>P</i> = <i>P</i><sub>mech</sub> / η and the apparent power <i>S</i> = √3 × <i>U</i> × <i>I</i> / 1,000, so the reactive power <i>Q</i> = √(<i>S</i>² − <i>P</i>²). At no load, the no-load current gives <i>S</i><sub>0</sub> = √3 × <i>U</i> × <i>I</i><sub>0</sub> / 1,000 and the no-load reactive power <i>Q</i><sub>0</sub> = √(<i>S</i><sub>0</sub>² − <i>P</i><sub>0</sub>²). The leakage reactive power grows as the square of the current: <i>Q</i><sub>f</sub> = <i>Q</i><sub>f</sub> full load × (<i>I</i> / <i>I</i> full load)². It is therefore not quite zero at no load; the simulator subtracts it from <i>Q</i><sub>0</sub> to obtain the magnetizing reactive power <i>Q</i><sub>m</sub>, which does not change with the load, and chooses the two parts so that <i>Q</i><sub>m</sub> + <i>Q</i><sub>f</sub> gives back <i>Q</i> at full load and <i>Q</i><sub>0</sub> at no load. The no-load losses <i>P</i><sub>0</sub> are constant; the rest of the full-load losses varies as the square of the shaft load. The speed is drawn as a straight line from the synchronous speed (no load) to the nameplate speed (full load).<br><br>
+    <b>Scope and accuracy.</b> Three-phase induction motors with a squirrel-cage rotor, 60 Hz, supplied at their nameplate voltage, in normal running (starting is not simulated). The simulator was verified on the thirteen motors offered: eleven Baldor-Reliance from 5 to 300 HP (2, 4, 6 and 8 poles, 460 V and 575 V) [1] to [5], [11] to [13], one US Motors of 10 HP [6] and one WEG of 1.1 kW [14]. From the nameplate and the no-load current alone, it gives back exactly the no-load current entered, and the median deviation from the data sheets, on the current and on the power factor, is about 1% or less from 25 to 125% of load. Nine motors out of thirteen stay within 3% over the whole range. Four deviate more: at 25% of load, the Baldor EM2543T-5 gives 12% less current than its data sheet and the 200 HP shows an 11% deviation on the power factor; for the WEG and the US Motors, the deviation comes from the nameplate itself, which does not agree with the test (WEG: 2.83 A on the nameplate, 3.01 A in the test; US Motors: 12.5 A and 0.82 on the nameplate, 11.98 A and 0.855 in the test), and reaches 6% on the current and 14% on the power factor. At light load the deviation can go either way depending on the motor. The efficiency at light load depends on the actual no-load losses, which vary from one manufacturer to another; if you have measured them with a power analyzer, enter them. At 125% of load, verified on the nine data sheets that give this point (5 to 100 HP), the deviation stays at 3% or less; beyond 100%, the motor works within its service factor (course 4, section 14), which is a reserve and not a sizing power. Below 25% of load, the data sheets give no value: the simulator extrapolates.<br><br>
+    <b>Typical values.</b> If you do not know the no-load current or the no-load losses, leave the field empty: the simulator takes the typical value and displays it under the field. No-load losses, in percent of the rated shaft power: 4% up to 10 HP, 2.5% above 10 HP up to 60 HP, 1.7% beyond; orders of magnitude drawn from published tests (one test per size) [5] to [9]. No-load current unknown: 40% of the nameplate current, the average of the five data sheets from 5 to 100 HP [1] to [5] (from 36 to 46%; the 200 and 300 HP motors are at 27 and 29%); it is better to measure it with a clamp meter, the motor uncoupled from its load. The WEG motor of 1.1 kW uses its no-load losses measured in the test, 130 W, that is 11.8% of its power, and its measured no-load current, 2.13 A, that is 75% of its nameplate current: small slow motors depart markedly from the typical values [14].<br><br>
+    <b>Conventions.</b> <i>U</i> = phase-to-phase voltage; <i>I</i> = line current; <i>P</i> = active power drawn from the supply; <i>P</i><sub>mech</sub> = mechanical power at the shaft; shaft load = <i>P</i><sub>mech</sub> / <i>P</i><sub>rated</sub>. <i>Q</i><sub>m</sub> and <i>Q</i><sub>f</sub> are on the same line: their sum is algebraic. The HP (horsepower) is 0.7457 kW according to the OQLF [10]; the series uses 1 HP = 0.746 kW (course 1: “electrical HP, 1 HP = 746 W”). The synchronous speed is <i>n</i><sub>s</sub> = 120 × <i>f</i> / <i>p</i>, where <i>p</i> is the number of poles, deduced from the nameplate speed. On the nameplate, the voltage is the rated voltage of the motor: 575 V corresponds to a 600 V system, and 460 V to a 480 V system (CSA C22.1:24, Table 44).<br><br>
+    <b>Sources.</b><br>
+    [1] Baldor-Reliance (ABB), EM3665T-G, 5 HP, 460 V, info pack. <a href="https://www.baldor.com/api/products/EM3665T-G/infopacket">https://www.baldor.com/api/products/EM3665T-G/infopacket</a><br>
+    [2] Baldor-Reliance (ABB), EM3774T-G, 10 HP, 460 V, info pack. <a href="https://www.baldor.com/api/products/EM3774T-G/infopacket">https://www.baldor.com/api/products/EM3774T-G/infopacket</a><br>
+    [3] Baldor-Reliance (ABB), EM4103T, 25 HP, 460 V, info pack. <a href="https://www.baldor.com/api/products/EM4103T/infopacket">https://www.baldor.com/api/products/EM4103T/infopacket</a><br>
+    [4] Baldor-Reliance (ABB), EM4115T, 50 HP, 460 V, info pack. <a href="https://www.baldor.com/api/products/EM4115T/infopacket">https://www.baldor.com/api/products/EM4115T/infopacket</a><br>
+    [5] Baldor-Reliance (ABB), EM2555T-5, 100 HP, 575 V, info pack (reference motor of course 4); Baldor ECP84400T-4 and Baldor CEM4400T, 100 HP, 460 V (“No load” line). <a href="https://www.baldor.com/api/products/EM2555T-5/infopacket">https://www.baldor.com/api/products/EM2555T-5/infopacket</a> ; <a href="https://www.baldor.com/api/products/ECP84400T-4/infopacket">https://www.baldor.com/api/products/ECP84400T-4/infopacket</a> ; <a href="https://www.baldor.com/api/products/CEM4400T/infopacket">https://www.baldor.com/api/products/CEM4400T/infopacket</a><br>
+    [6] US Motors / FME Indukta, ELP10P2D, 10 HP, 4 poles, 460 V, test report no. 141/I/11 to CSA C390-10 (load tests from 25 to 130% and loss segregation; no-load test: 5.197 A, 278 W). <a href="https://mep.ca/Public/pdf/TestReport_Eline_NPE_460V_ELP10P2D.pdf">https://mep.ca/Public/pdf/TestReport_Eline_NPE_460V_ELP10P2D.pdf</a><br>
+    [7] WEG, test report 0030002IE4, 3 kW (no-load test: 168 W). <a href="https://static.weg.net/medias/downloadcenter/h1c/ha0/0030002IE4-Energy-Efficiency-Test-Report.pdf">https://static.weg.net/medias/downloadcenter/h1c/ha0/0030002IE4-Energy-Efficiency-Test-Report.pdf</a><br>
+    [8] WEG, test report 0370006IE3, 50 HP (no-load test: 919 W). <a href="https://static.weg.net/medias/downloadcenter/h18/hb4/0370006IE3_Energy_Efficiency_Test_Report.pdf">https://static.weg.net/medias/downloadcenter/h18/hb4/0370006IE3_Energy_Efficiency_Test_Report.pdf</a><br>
+    [9] WEG, test report 0750002IE4, 100 HP (no-load test: 1,517 W). <a href="https://static.weg.net/medias/downloadcenter/h70/hd5/0750002IE4_Energy_Efficiency_Test_Report.pdf">https://static.weg.net/medias/downloadcenter/h70/hd5/0750002IE4_Energy_Efficiency_Test_Report.pdf</a><br>
+    [10] Office québécois de la langue française, Grand dictionnaire terminologique, “horse-power” entry. <a href="https://vitrinelinguistique.oqlf.gouv.qc.ca/fiche-gdt/fiche/17016520/horse-power">https://vitrinelinguistique.oqlf.gouv.qc.ca/fiche-gdt/fiche/17016520/horse-power</a><br>
+    [11] Baldor-Reliance (ABB), ECP84407T-5, 200 HP, and Baldor ECP44304T-5, 300 HP, 575 V, info packs. <a href="https://www.baldor.com/api/products/ECP84407T-5/infopacket">https://www.baldor.com/api/products/ECP84407T-5/infopacket</a> ; <a href="https://www.baldor.com/api/products/ECP44304T-5/infopacket">https://www.baldor.com/api/products/ECP44304T-5/infopacket</a><br>
+    [12] Baldor-Reliance (ABB), EM4458T, 50 HP, 8 poles, 230/460 V, info pack (performance at 460 V). <a href="https://www.baldor.com/api/products/EM4458T/infopacket">https://www.baldor.com/api/products/EM4458T/infopacket</a><br>
+    [13] Baldor-Reliance (ABB), EM4114T-5 (2 poles), Baldor EM2543T-5 (4 poles) and Baldor ECP84312T-5 (6 poles), 50 HP, 575 V, info packs. <a href="https://www.baldor.com/api/products/EM4114T-5/infopacket">https://www.baldor.com/api/products/EM4114T-5/infopacket</a> ; <a href="https://www.baldor.com/api/products/EM2543T-5/infopacket">https://www.baldor.com/api/products/EM2543T-5/infopacket</a> ; <a href="https://www.baldor.com/api/products/ECP84312T-5/infopacket">https://www.baldor.com/api/products/ECP84312T-5/infopacket</a><br>
+    [14] WEG, test report 0011008IE3, Three Phase Induction Motor, 1.1 kW, 460 V, 60 Hz, 865 rpm (tests at 25, 50, 75 and 100% of load; no-load test: 2.13 A, 130.34 W). <a href="https://static.weg.net/medias/downloadcenter/hd7/hec/0011008IE3-Energy-Efficiency-Test-Report.pdf">https://static.weg.net/medias/downloadcenter/hd7/hec/0011008IE3-Energy-Efficiency-Test-Report.pdf</a><br>
+    [15] U.S. Department of Energy, Motor Challenge, “Determining Electric Motor Load and Efficiency” (DOE/GO-10097-517), page 1. <a href="https://www.energy.gov/sites/prod/files/2014/04/f15/10097517.pdf">https://www.energy.gov/sites/prod/files/2014/04/f15/10097517.pdf</a><br>
+    [16] Schneider Electric, FAQ FA377209, “What is the power factor of induction motor at full load and no load?”. <a href="https://www.se.com/eg/en/faqs/FA377209">https://www.se.com/eg/en/faqs/FA377209</a><br>
+    [17] Eaton, “Power factor correction: a guide for the plant engineer” (SA02607001E, Canadian edition): kVAR at reduced voltage = rated kVAR × (actual voltage / rated voltage)², page 18; standard ratings of 600 V capacitors, Table 7, page 14. <a href="https://www.eaton.com/content/dam/eaton/products/industrialcontrols-drives-automation-sensors/enclosed-control-solutions/canada/eaton-power-factor-correction-guide-plant-engineer-technical-data-sa02607001e-ca.pdf">https://www.eaton.com/content/dam/eaton/products/industrialcontrols-drives-automation-sensors/enclosed-control-solutions/canada/eaton-power-factor-correction-guide-plant-engineer-technical-data-sa02607001e-ca.pdf</a><br>
+    [18] CSA Group, CSA C22.1:24, Canadian Electrical Code, Part I, 26<sup>th</sup> edition (revised February 2026), Rule 26-218 2) a), p. 214. [Free viewing for Canadians] <a href="https://store.csastandards.org/store/product/CSA_C22.1%3A24/">https://store.csastandards.org/store/product/CSA_C22.1%3A24/</a><br>
+    The formulas <i>S</i> = √(<i>P</i>² + <i>Q</i>²), <i>T</i> = <i>P</i> / ω, ω = 2π × <i>n</i> / 60 and <i>n</i><sub>s</sub> = 120 × <i>f</i> / <i>p</i> are basic laws of electrical engineering (courses 1 and 4). The data sheet values (○) are typical and not guaranteed, according to the manufacturer.<br><br>
+    Arnaldo S. Attallah, P.Eng. (retired), M. Sc. (INRS Énergie) — Toronto, December 24, 2026 — “From Calculation to the Job Site” series, course 4.<br>© 2026 Arnaldo S. Attallah. All rights reserved.
+  </div>
+</div>
+
+<script>
+(function () {
+  const HPW = 0.746, F = 60;
+  // Moteurs proposés, en ordre de puissance : plaque, courant à vide, pertes à vide mesurées s'il y a lieu (p0, kW), et fiche (charge, cos phi, rendement %, courant A) [1] à [5], [11] à [14]
+  const PRESETS = [
+    { nom: '100 HP · 4 poles · 575 V — reference motor (Baldor EM2555T-5)', groupe: 1, hp: 100, u: 575, i: 93.0, rpm: 1780, pf: 83, eff: 95.4, i0: 33.5, tmax: 839,
+      fiche: [[0.25, 0.50, 92.6, 40.1], [0.5, 0.73, 95.4, 53.9], [0.75, 0.81, 95.6, 72.1], [1, 0.85, 95.5, 92.7], [1.25, 0.86, 95.1, 115]] },
+    { nom: '50 HP · 2 poles · 575 V (Baldor EM4114T-5)', groupe: 1, hp: 50, u: 575, i: 45, rpm: 3540, pf: 89, eff: 93.0, i0: 13.9, tmax: 292,
+      fiche: [[0.25, 0.58, 90.6, 17.7], [0.5, 0.79, 93.6, 25.4], [0.75, 0.86, 94.3, 34.6], [1, 0.89, 94.1, 44.8], [1.25, 0.90, 93.3, 55.7]] },
+    { nom: '50 HP · 4 poles · 575 V (Baldor EM2543T-5)', groupe: 1, hp: 50, u: 575, i: 46, rpm: 1775, pf: 87, eff: 94.5, i0: 16.5, tmax: 423,
+      fiche: [[0.25, 0.47, 90.0, 22.5], [0.5, 0.69, 93.5, 29.2], [0.75, 0.79, 94.4, 37.7], [1, 0.86, 94.5, 46], [1.25, 0.86, 94.3, 58]] },
+    { nom: '50 HP · 6 poles · 575 V (Baldor ECP84312T-5)', groupe: 1, hp: 50, u: 575, i: 48, rpm: 1185, pf: 81, eff: 94.1, i0: 16.64, tmax: 531,
+      fiche: [[0.25, 0.51, 91.9, 20.33], [0.5, 0.72, 94.5, 27.71], [0.75, 0.80, 94.9, 37.04], [1, 0.83, 94.3, 47.95], [1.25, 0.84, 93.4, 59.9]] },
+    { nom: '50 HP · 8 poles · 460 V (Baldor EM4458T)', groupe: 1, hp: 50, u: 460, i: 63, rpm: 890, pf: 80, eff: 93.0, i0: 29.4, tmax: 646,
+      fiche: [[0.25, 0.400, 90.1, 32.6], [0.5, 0.623, 93.3, 40.3], [0.75, 0.738, 93.7, 50.7], [1, 0.796, 93.4, 63.0], [1.25, 0.823, 92.6, 76.8]] },
+    { nom: '10 HP · 4 poles · 460 V (US Motors ELP10P2D)', groupe: 1, hp: 10, u: 460, i: 12.5, rpm: 1770, pf: 82, eff: 91.7, i0: 5.197, p0: 0.278, tmax: null,
+      fiche: [[0.25, 0.40088, 83.554, 5.66], [0.5, 0.68799, 90.714, 7.40], [0.75, 0.80262, 91.648, 9.55], [1, 0.85483, 91.436, 11.98], [1.15, 0.87365, 90.879, 13.99]] },
+    { nom: '1.1 kW · 8 poles · 460 V (WEG 0011008IE3)', groupe: 1, hp: 1.4745, u: 460, i: 2.83, rpm: 865, pf: 60, eff: 81.4, i0: 2.13, p0: 0.130, tmax: null,
+      fiche: [[0.25, 0.24, 65.82, 2.21], [0.5, 0.38, 76.63, 2.39], [0.75, 0.49, 79.79, 2.66], [1, 0.57, 80.17, 3.01]] },
+    { nom: '5 HP · 460 V (Baldor EM3665T-G)', groupe: 2, hp: 5, u: 460, i: 6.6, rpm: 1750, pf: 79, eff: 89.5, i0: 3.02, tmax: 53.9,
+      fiche: [[0.25, 0.41, 85.1, 3.35], [0.5, 0.63, 89.7, 4.14], [0.75, 0.75, 90.3, 5.21], [1, 0.81, 89.8, 6.45], [1.25, 0.84, 88.4, 7.91]] },
+    { nom: '10 HP · 460 V (Baldor EM3774T-G)', groupe: 2, hp: 10, u: 460, i: 12.2, rpm: 1760, pf: 83, eff: 91.7, i0: 4.44, tmax: 80.9,
+      fiche: [[0.25, 0.50, 90.4, 5.24], [0.5, 0.71, 92.5, 7.1], [0.75, 0.80, 92.9, 9.42], [1, 0.83, 92.4, 12.2], [1.25, 0.85, 91.0, 15.2]] },
+    { nom: '25 HP · 460 V (Baldor EM4103T)', groupe: 2, hp: 25, u: 460, i: 31, rpm: 1775, pf: 81, eff: 93.6, i0: 13.6, tmax: 262,
+      fiche: [[0.25, 0.43, 88.3, 15.3], [0.5, 0.65, 92.8, 19.3], [0.75, 0.76, 93.9, 24.6], [1, 0.81, 94.0, 30.6], [1.25, 0.84, 93.7, 37.2]] },
+    { nom: '50 HP · 460 V (Baldor EM4115T)', groupe: 2, hp: 50, u: 460, i: 58, rpm: 1775, pf: 85, eff: 94.5, i0: 21, tmax: 437.3,
+      fiche: [[0.25, 0.51, 91.5, 25.1], [0.5, 0.73, 94.3, 34.1], [0.75, 0.82, 94.7, 45.4], [1, 0.85, 94.5, 58.2], [1.25, 0.87, 93.8, 72]] },
+    { nom: '200 HP · 575 V (Baldor ECP84407T-5)', groupe: 2, hp: 200, u: 575, i: 178, rpm: 1785, pf: 88, eff: 96.2, i0: 48.3, tmax: 1579,
+      fiche: [[0.25, 0.563, 94.3, 70.7], [0.5, 0.774, 96.2, 101], [0.75, 0.848, 96.4, 137], [1, 0.876, 96.2, 178]] },
+    { nom: '300 HP · 575 V (Baldor ECP44304T-5)', groupe: 2, hp: 300, u: 575, i: 267, rpm: 1785, pf: 88, eff: 96.2, i0: 77.9, tmax: 2449,
+      fiche: [[0.25, 0.592, 93.8, 101], [0.5, 0.794, 96.0, 148], [0.75, 0.854, 96.3, 205], [1, 0.875, 96.2, 267]] }
+  ];
+  const $ = id => document.getElementById(id);
+  const fr = (v, d) => v.toLocaleString('en-CA', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sym = (s, sub) => `<i>${s}</i>${sub ? '<sub>' + sub + '</sub>' : ''}`;
+  function p0pct(hp) { return hp <= 10 ? 0.04 : (hp <= 60 ? 0.025 : 0.017); }
+
+  // Paramètres du modèle (mêmes noms que dans la figure du moteur de référence)
+  let U = 575, PN = 74.6, QM = 31.1, QFF = 18.1, NS = 1800, NF = 1780, POLES = 4, TMAX = null;
+  let PC = 0, PCU = 0, SFULL = 0, FICHE = null, OK = false;
+
+  const XM = 1.25; // charge maximale du curseur (125%)
+  function speed(x) { return NS - (NS - NF) * x; }
+
+  // Modèle : identique à celui de la figure du moteur de référence
+  function model(x) {
+    const Pm = PN * x, P = Pm + PC + PCU * x * x;
+    let S = Math.hypot(P, QM), Qf = 0;
+    for (let k = 0; k < 60; k++) { Qf = QFF * (S / SFULL) ** 2; S = Math.hypot(P, QM + Qf); }
+    const Q = QM + Qf, pf = P / S, I = S * 1000 / (Math.sqrt(3) * U);
+    const n = speed(x), w = 2 * Math.PI * n / 60, T = Pm * 1000 / w;
+    return { x, Pm, P, Qf, Q, S, pf, I, phi: Math.acos(pf) * 180 / Math.PI, n, w, T, hp: Pm / HPW, eta: P > 0 ? Pm / P : 0, pertes: P - Pm };
+  }
+
+  // Paramètres tirés de la plaque, du courant à vide et des pertes à vide
+  function fit() {
+    const hp = +$('hp').value, u = +$('u').value, inom = +$('in').value, rpm = +$('rpm').value;
+    const pf = +$('pf').value / 100, eff = +$('eff').value / 100;
+    // Champ vide = valeur inconnue : le simulateur l'estime lui-même
+    const i0vide = $('i0').value === '', p0vide = $('p0').value === '';
+    const i0 = i0vide ? +(0.40 * inom).toFixed(2) : +$('i0').value;
+    const p0 = p0vide ? +(p0pct(hp) * hp * HPW).toFixed(3) : +$('p0').value;
+    $('i0note').textContent = i0vide ? (inom > 0 ? 'Empty: estimated at ' + fr(i0, 1) + ' A (40% of the nameplate current)' : 'Empty: will be estimated at 40% of the nameplate current') : (FICHE ? 'Manufacturer data sheet value' : 'Value entered (data sheet or clamp measurement)');
+    $('p0note').textContent = p0vide ? (hp > 0 ? 'Empty: typical value ' + fr(p0, 3) + ' kW (' + fr(p0pct(hp) * 100, 1) + '% of the power)' : 'Empty: will be taken at the typical value according to the power') : (FICHE ? 'Manufacturer data sheet value (measured in the test)' : 'Value entered (data sheet or measurement)');
+    const tm = $('tmax').value === '' ? null : +$('tmax').value;
+    const msg = [];
+    if (!(hp > 0 && u > 0 && inom > 0 && rpm > 0 && pf > 0 && pf <= 1 && eff > 0 && eff < 1 && i0 > 0 && p0 >= 0)) {
+      return { ok: false, msg: ['<span class="e">Enter all the nameplate values, the no-load current and the no-load losses.</span>'] };
+    }
+    const ns = [3600, 1800, 1200, 900, 720, 600].filter(v => v > rpm).pop();
+    if (!ns || (ns - rpm) / ns > 0.10) return { ok: false, msg: ['<span class="e">The nameplate speed does not correspond to any synchronous speed at 60 Hz (slip of more than 10%).</span>'] };
+    const pn = hp * HPW, pin = pn / eff, s = Math.sqrt(3) * u * inom / 1000;
+    const pfCalc = pin / s;
+    const q = Math.sqrt(Math.max(s * s - pin * pin, 0));
+    const pl = pin - pn, pcu = pl - p0;
+    const s0 = Math.sqrt(3) * u * i0 / 1000;
+    // Qm est ajusté pour que le modèle redonne exactement le courant à vide : à vide, Qf vaut QFF × (S0 / Spleine charge)²
+    const q0 = Math.sqrt(Math.max(s0 * s0 - p0 * p0, 0)), sf = Math.hypot(pin, q);
+    let qm = q0, qff = q - qm;
+    for (let k = 0; k < 50; k++) { qm = q0 - qff * (s0 / sf) ** 2; qff = q - qm; }
+    if (pin >= s) return { ok: false, msg: ['<span class="e">Inconsistent nameplate: the calculated power drawn exceeds the apparent power. Check the power, the efficiency, the voltage and the current.</span>'] };
+    if (pcu <= 0) return { ok: false, msg: ['<span class="e">The no-load losses exceed the total losses at full load: check the efficiency or the no-load losses.</span>'] };
+    if (qff <= 0) return { ok: false, msg: ['<span class="e">The no-load current is too high for this nameplate current and power factor: check the measurement.</span>'] };
+    if (i0 / inom < 0.2 || i0 / inom > 0.6) msg.push(`<span class="w">Warning: the no-load current is ${fr(100 * i0 / inom, 0)}% of the nameplate current; the verified Baldor data sheets, from 5 to 300 HP, give from 27 to 47%.</span>`);
+    const ecart = (pf - pfCalc) / pfCalc * 100;
+    msg.push(`<span class="${Math.abs(ecart) > 5 ? 'w' : 'ok'}">Nameplate consistency: cos ϕ = ${sym('P')} / ${sym('S')} → ${fr(pin, 2)} / ${fr(s, 2)} = ${fr(pfCalc, 3)}; the nameplate shows ${fr(pf, 2)} (deviation ${fr(ecart, 1)}%).${Math.abs(ecart) > 5 ? ' Deviation of more than 5%: check the nameplate reading.' : ''}</span>`);
+    msg.push(`Simulator parameters: ${sym('Q', 'm')} = ${fr(qm, 2)} kvar; ${sym('Q', 'f')} at full load = ${fr(qff, 2)} kvar; no-load losses = ${fr(p0, 3)} kW; Joule losses at full load = ${fr(pcu, 3)} kW; ${fr(7200 / ns, 0)} poles.`);
+    return { ok: true, msg, u, pn, qm, qff, ns, rpm, pc: p0, pcu, sfull: Math.hypot(pin, q), tm, q0, qf0: q0 - qm, i0 };
+  }
+
+  // Graphiques
+  const NSV = 'http://www.w3.org/2000/svg';
+  const el = (n, a, t) => { const e = document.createElementNS(NSV, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; };
+  function nice(v) { const e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; }
+  function axis(max) { const step = nice(max / 4); return { max: Math.ceil(max / step) * step, step }; }
+
+  // Plaque signalétique dessinée à partir des valeurs entrées : elle suit tous les moteurs
+  let NOMPLQ = '';
+  const PLQ = $('plq');
+  function drawPlaque() {
+    PLQ.innerHTML = '';
+    const g = n => el('g', {}), add = e => PLQ.appendChild(e);
+    add(el('rect', { x: 10, y: 10, width: 680, height: 240, rx: 14, fill: '#d1d5db', stroke: '#374151', 'stroke-width': 3 }));
+    add(el('rect', { x: 18, y: 18, width: 664, height: 224, rx: 9, fill: '#e5e7eb', stroke: '#6b7280', 'stroke-width': 1.5 }));
+    [[32, 32], [32, 228], [668, 32], [668, 228]].forEach(c =>
+      add(el('circle', { cx: c[0], cy: c[1], r: 6, fill: '#9ca3af', stroke: '#4b5563' })));
+    const t = el('text', { x: 350, y: 52, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 'bold', 'letter-spacing': 2, fill: '#111827' },
+      NOMPLQ || 'YOUR MOTOR'); add(t);
+    const val = id => { const v = $(id).value; if (v === '') return '—';
+      const n = +v; return isFinite(n) ? String(+n.toFixed(2)) : v; };
+    const L1 = [['HP', val('hp')], ['VOLT', val('u')], ['AMP', val('in')]];
+    const L2 = [['RPM', val('rpm')], ['HZ', '60'], ['PH', '3']];
+    const L3 = [['NEMA-NOM-EFF', val('eff')], ['PF', val('pf')]];
+    const box = (x, y, w, lab, v) => {
+      add(el('rect', { x, y, width: w, height: 48, rx: 4, fill: '#f9fafb', stroke: '#9ca3af' }));
+      add(el('text', { x: x + 10, y: y + 18, 'font-size': 12, 'font-weight': 'bold', fill: '#4b5563' }, lab));
+      add(el('text', { x: x + w - 10, y: y + 40, 'text-anchor': 'end', 'font-size': 19, 'font-weight': 'bold', fill: '#111827' }, v));
+    };
+    const W3 = 201, W2 = 307;
+    L1.forEach((c, i) => box(40 + i * (W3 + 8), 66, W3, c[0], c[1]));
+    L2.forEach((c, i) => box(40 + i * (W3 + 8), 124, W3, c[0], c[1]));
+    L3.forEach((c, i) => box(40 + i * (W2 + 6), 182, W2, c[0], c[1]));
+  }
+
+  const tri = $('tri');
+  function drawTri(m, full) {
+    tri.innerHTML = '';
+    const ox = 110, oy = 290, sc = Math.min(420 / full.P, 260 / full.Q);
+    tri.appendChild(el('line', { x1: ox, y1: oy, x2: 545, y2: oy, stroke: '#d1d5db' }));
+    tri.appendChild(el('line', { x1: ox, y1: oy, x2: ox, y2: 15, stroke: '#d1d5db' }));
+    tri.appendChild(el('text', { x: 548, y: oy + 34, 'text-anchor': 'end', 'font-size': 12, fill: '#6b7280' }, 'kW'));
+    tri.appendChild(el('text', { x: ox - 8, y: 22, 'text-anchor': 'end', 'font-size': 12, fill: '#6b7280' }, 'kvar'));
+    const ax = axis(full.P), ay = axis(full.Q);
+    for (let v = ax.step; v * sc <= 430; v += ax.step) {
+      tri.appendChild(el('line', { x1: ox + v * sc, y1: oy, x2: ox + v * sc, y2: oy + 5, stroke: '#9ca3af' }));
+      tri.appendChild(el('text', { x: ox + v * sc, y: oy + 18, 'text-anchor': 'middle', 'font-size': 11, fill: '#6b7280' }, fr(v, v < 10 ? 1 : 0)));
+    }
+    for (let v = ay.step; v * sc <= 270; v += ay.step) {
+      tri.appendChild(el('line', { x1: ox - 5, y1: oy - v * sc, x2: ox, y2: oy - v * sc, stroke: '#9ca3af' }));
+      tri.appendChild(el('text', { x: ox - 9, y: oy - v * sc + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#6b7280' }, fr(v, v < 10 ? 1 : 0)));
+    }
+    const xP = ox + m.P * sc, yQm = oy - QM * sc, yQ = oy - m.Q * sc;
+    const xPm = ox + m.Pm * sc;
+    tri.appendChild(el('line', { x1: ox, y1: oy, x2: xPm, y2: oy, stroke: 'var(--p)', 'stroke-width': 5 }));
+    tri.appendChild(el('line', { x1: xPm, y1: oy, x2: xP, y2: oy, stroke: 'var(--pertes)', 'stroke-width': 5 }));
+    tri.appendChild(el('line', { x1: xP, y1: oy, x2: xP, y2: yQm, stroke: 'var(--qm)', 'stroke-width': 5 }));
+    tri.appendChild(el('line', { x1: xP, y1: yQm, x2: xP, y2: yQ, stroke: 'var(--qf)', 'stroke-width': 5 }));
+    tri.appendChild(el('line', { x1: ox, y1: oy, x2: xP, y2: yQ, stroke: 'var(--s)', 'stroke-width': 4 }));
+    const r = 34, a = m.phi * Math.PI / 180;
+    tri.appendChild(el('path', { d: `M ${ox + r} ${oy} A ${r} ${r} 0 0 0 ${ox + r * Math.cos(a)} ${oy - r * Math.sin(a)}`, fill: 'none', stroke: '#374151', 'stroke-width': 1.5 }));
+    const ta = el('text', { x: ox + r + 6, y: oy - r * Math.sin(a) / 2 - 4, 'font-size': 13, fill: '#374151' }); ta.innerHTML = `<tspan font-style="italic">ϕ</tspan> = ${fr(m.phi, 1)}°`; tri.appendChild(ta);
+    const dq = PN < 20 ? 2 : 1;
+    const lp = el('text', { x: Math.max((ox + xP) / 2, ox + 40), y: oy + 38, 'text-anchor': 'middle', 'font-size': 13, fill: 'var(--p)', 'font-weight': 'bold' });
+    lp.innerHTML = `<tspan font-style="italic">P</tspan> = ${fr(m.P, dq)} kW`; tri.appendChild(lp);
+    const steep = m.phi > 45;
+    const ls = el('text', { x: steep ? xP : (ox + xP) / 2 - 10, y: steep ? yQ - 12 : (oy + yQ) / 2 - 10, 'text-anchor': steep ? 'middle' : 'end', 'font-size': 13, fill: 'var(--s)', 'font-weight': 'bold' });
+    ls.innerHTML = `<tspan font-style="italic">S</tspan> = ${fr(m.S, dq)} kVA`; tri.appendChild(ls);
+  }
+
+  function chart(svg, yMax, yStep, s, x, yLabel, decs) {
+    const W = 460, H = 260;
+    svg.innerHTML = '';
+    const x0 = 56, y0 = H - 40, w = W - x0 - 18, h = H - 62;
+    for (let v = 0; v <= yMax + 1e-9; v += yStep) {
+      const y = y0 - h * v / yMax;
+      svg.appendChild(el('line', { x1: x0, y1: y, x2: x0 + w, y2: y, stroke: '#f0f1f3' }));
+      svg.appendChild(el('text', { x: x0 - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#6b7280' }, fr(v, decs)));
+    }
+    svg.appendChild(el('line', { x1: x0, y1: y0, x2: x0 + w, y2: y0, stroke: '#d1d5db' }));
+    svg.appendChild(el('line', { x1: x0, y1: y0, x2: x0, y2: y0 - h, stroke: '#d1d5db' }));
+    for (let v = 0; v <= 125; v += 25) svg.appendChild(el('text', { x: x0 + w * v / 125, y: y0 + 18, 'text-anchor': 'middle', 'font-size': 12, fill: '#6b7280' }, v + '%'));
+    svg.appendChild(el('text', { x: x0 + w, y: y0 + 34, 'text-anchor': 'end', 'font-size': 12, fill: '#6b7280' }, "Shaft load"));
+    svg.appendChild(el('text', { x: x0, y: 12, 'font-size': 12, fill: '#6b7280' }, yLabel));
+    const px = x0 + w * x / XM;
+    svg.appendChild(el('line', { x1: px, y1: y0, x2: px, y2: y0 - h, stroke: '#9ca3af', 'stroke-dasharray': '4 4' }));
+    // ligne pointillée verticale : pleine charge
+    svg.appendChild(el('line', { x1: x0 + w / XM, y1: y0, x2: x0 + w / XM, y2: y0 - h, stroke: '#e5e7eb' }));
+    if (s.hline) {
+      const yh = y0 - h * s.hline.v / yMax;
+      svg.appendChild(el('line', { x1: x0, y1: yh, x2: x0 + w, y2: yh, stroke: s.c, 'stroke-width': 2, 'stroke-dasharray': '7 5' }));
+      svg.appendChild(el('text', { x: x0 + 6, y: yh - 6, 'font-size': 12, 'font-weight': 'bold', fill: s.c }, s.hline.lab));
+    }
+    const right = px > x0 + w * 0.65;
+    let d = '';
+    for (let k = 0; k <= 125; k++) d += (k ? ' L ' : 'M ') + (x0 + w * k / 125) + ' ' + (y0 - h * Math.min(s.f(model(k / 100)), yMax) / yMax);
+    svg.appendChild(el('path', { d, fill: 'none', stroke: s.c, 'stroke-width': 3 }));
+    (s.pts || []).forEach(q => svg.appendChild(el('circle', { cx: x0 + w * q[0] / XM, cy: y0 - h * q[1] / yMax, r: 5, fill: '#fff', stroke: '#111827', 'stroke-width': 2 })));
+    const v = s.f(model(x)), py = y0 - h * Math.min(v, yMax) / yMax;
+    svg.appendChild(el('circle', { cx: px, cy: py, r: 6, fill: s.c }));
+    const low = py > y0 - 20;
+    svg.appendChild(el('text', { x: right ? px - 10 : px + 10, y: py + (low ? -12 : -16), 'text-anchor': right ? 'end' : 'start', 'font-size': 13, 'font-weight': 'bold', fill: s.c }, s.lab(v)));
+  }
+
+  // Aucune valeur valide : on efface les résultats et les graphiques
+  function dualChart(svg, m, x) {
+    svg.innerHTML = '';
+    const W = 460, H = 260, x0 = 54, x1 = W - 54, y0 = H - 40, h = H - 62, w = x1 - x0;
+    const ak = axis(PN * 1.25 * 1.05), kwMax = ak.max, yk = v => y0 - h * v / kwMax;
+    for (let v = 0; v <= kwMax + 1e-9; v += ak.step) {
+      svg.appendChild(el('line', { x1: x0, y1: yk(v), x2: x1, y2: yk(v), stroke: '#f0f1f3' }));
+      svg.appendChild(el('text', { x: x0 - 8, y: yk(v) + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'var(--kw)', 'font-weight': 'bold' }, fr(v, ak.step < 1 ? 1 : 0)));
+    }
+    const ah = axis(kwMax / HPW);
+    for (let v = 0; v * HPW <= kwMax + 1e-9; v += ah.step) {
+      const y = yk(v * HPW);
+      svg.appendChild(el('line', { x1: x1, y1: y, x2: x1 + 5, y2: y, stroke: 'var(--hp)' }));
+      svg.appendChild(el('text', { x: x1 + 8, y: y + 4, 'font-size': 12, fill: 'var(--hp)', 'font-weight': 'bold' }, fr(v, ah.step < 1 ? 1 : 0)));
+    }
+    svg.appendChild(el('line', { x1: x0, y1: y0, x2: x1, y2: y0, stroke: '#d1d5db' }));
+    svg.appendChild(el('line', { x1: x0, y1: y0, x2: x0, y2: y0 - h, stroke: 'var(--kw)', 'stroke-width': 2 }));
+    svg.appendChild(el('line', { x1: x1, y1: y0, x2: x1, y2: y0 - h, stroke: 'var(--hp)', 'stroke-width': 2 }));
+    svg.appendChild(el('text', { x: x0, y: 12, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--kw)', 'font-weight': 'bold' }, 'kW'));
+    svg.appendChild(el('text', { x: x1, y: 12, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--hp)', 'font-weight': 'bold' }, 'HP'));
+    for (let v = 0; v <= 125; v += 25) svg.appendChild(el('text', { x: x0 + w * v / 125, y: y0 + 18, 'text-anchor': 'middle', 'font-size': 12, fill: '#6b7280' }, v + '%'));
+    svg.appendChild(el('text', { x: (x0 + x1) / 2, y: y0 + 34, 'text-anchor': 'middle', 'font-size': 12, fill: '#6b7280' }, "Shaft load"));
+    let d = '';
+    for (let k = 0; k <= 125; k++) d += (k ? ' L ' : 'M ') + (x0 + w * k / 125) + ' ' + yk(PN * k / 100);
+    svg.appendChild(el('path', { d, fill: 'none', stroke: '#374151', 'stroke-width': 3 }));
+    const px = x0 + w * x / 1.25, py = yk(m.Pm);
+    svg.appendChild(el('line', { x1: x0, y1: py, x2: x1, y2: py, stroke: '#9ca3af', 'stroke-dasharray': '4 4' }));
+    svg.appendChild(el('line', { x1: px, y1: y0, x2: px, y2: py, stroke: '#9ca3af', 'stroke-dasharray': '4 4' }));
+    svg.appendChild(el('circle', { cx: px, cy: py, r: 6, fill: '#374151' }));
+    const ty = Math.max(py - 8, 26), dk = PN < 10 ? 2 : 1;
+    svg.appendChild(el('text', { x: x0 + 6, y: ty, 'font-size': 13, 'font-weight': 'bold', fill: 'var(--kw)' }, fr(m.Pm, dk) + ' kW'));
+    svg.appendChild(el('text', { x: x1 - 6, y: ty, 'text-anchor': 'end', 'font-size': 13, 'font-weight': 'bold', fill: 'var(--hp)' }, fr(m.hp, dk) + ' HP'));
+  }
+
+  // Lecture des graphiques, avec les valeurs du moteur affiché
+  function lecture() {
+    const a = model(0), b = model(1), q = model(0.25), dk = PN < 10 ? 2 : 1;
+    $('lecture').innerHTML = `<b>What the graphs show.</b> The magnetizing reactive power ${sym('Q', 'm')} depends only on the voltage and the frequency: it does not change with the load. The leakage adds ${sym('Q', 'f')}, which grows with the square of the current. The reactive power therefore varies much less than the active power: for this motor, ${sym('Q')} goes from ${fr(a.Q, dk)} kvar at no load to ${fr(b.Q, dk)} kvar at full load, whereas ${sym('P')} goes from ${fr(a.P, dk)} to ${fr(b.P, dk)} kW. That is why the power factor drops at light load: ${fr(q.pf, 2)} at 25% of load, against ${fr(b.pf, 2)} at full load. On the shaft side, the speed changes little: the torque is therefore almost proportional to the shaft power. The efficiency also drops at light load, because the constant losses weigh heavily against the useful power. The United States Department of Energy sums it up this way: the maximum efficiency usually lies near 75% of the rated load, it falls sharply below about 50% of load, and the power factor falls earlier, but less abruptly [15]. Schneider Electric gives, for induction motors in general, a power factor of about 0.85 to 0.90 at full load, which can fall to about 0.20 at no load [16]; the published no-load tests of this simulator give even less, 0.07 for the US Motors [6] and 0.08 for the WEG [14].`;
+  }
+
+  function clearAll() {
+    ['pfo', 'ib', 'pk', 'ph', 'nb', 'tb', 'eb', 'arbHP', 'LPM', 'LPE', 'LP', 'LQM', 'LQF', 'LQ'].forEach(id => $(id).textContent = '—');
+    drawPlaque();
+    ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'm1', 'm2', 'm3', 'm4', 'm9', 'm10', 'm5', 'm6', 'm11', 'm8', 'm7'].forEach(id => $(id).innerHTML = '');
+    $('xl').textContent = $('x').value + '%';
+    $('g2note').textContent = ''; $('lecture').innerHTML = '';
+    ['tri', 'g1', 'g2', 'g3', 'g4', 'g5'].forEach(id => {
+      const svg = $(id); svg.innerHTML = '';
+      const vb = svg.viewBox.baseVal;
+      svg.appendChild(el('rect', { x: 1, y: 1, width: vb.width - 2, height: vb.height - 2, fill: '#fafafa', stroke: '#e5e7eb' }));
+      svg.appendChild(el('text', { x: vb.width / 2, y: vb.height / 2, 'text-anchor': 'middle', 'font-size': 14, fill: '#9ca3af' }, 'No data: enter the nameplate values'));
+    });
+  }
+
+  function show() {
+    const r = fit();
+    $('msg').innerHTML = r.msg.join('<br>');
+    OK = r.ok;
+    if (!OK) { clearAll(); return; }
+    U = r.u; PN = r.pn; QM = r.qm; QFF = r.qff; NS = r.ns; NF = r.rpm; PC = r.pc; PCU = r.pcu; SFULL = r.sfull; TMAX = r.tm; POLES = 7200 / NS;
+    const x = +$('x').value / 100, m = model(x), full = model(1), top = model(XM);
+    const dk = PN < 20 ? 2 : 1, di = full.I < 20 ? 2 : 1, dh = PN / HPW < 10 ? 2 : 1, dt = full.T < 20 ? 2 : 1; // deux décimales pour les petits moteurs
+    $('xl').textContent = Math.round(x * 100) + '%';
+    $('pfo').textContent = fr(m.pf, 3);
+    $('ib').textContent = fr(m.I, di) + ' A';
+    $('e1').innerHTML = `${sym('P')} = ${sym('P', 'mech')} + losses → ${fr(m.Pm, dk)} + ${fr(m.pertes, 3)} = ${fr(m.P, dk)} kW`;
+    $('e2').innerHTML = `${sym('Q', 'm')} = ${sym('Q', '0')} − ${sym('Q', 'f')} at no load → ${fr(r.q0, 2)} − ${fr(r.qf0, 2)} = ${fr(QM, 2)} kvar (constant; ${sym('Q', '0')} = √(${sym('S', '0')}² − ${sym('P', '0')}²), drawn from the no-load current)`;
+    const ipc = SFULL * 1000 / (Math.sqrt(3) * U);
+    $('e3').innerHTML = `${sym('Q', 'f')} = ${sym('Q', 'f')} full load × (${sym('I')} / ${sym('I')} full load)² → ${fr(QFF, 2)} × (${fr(m.I, di)} / ${fr(ipc, di)})² = ${fr(m.Qf, 2)} kvar`;
+    $('e4').innerHTML = `${sym('Q')} = ${sym('Q', 'm')} + ${sym('Q', 'f')} → ${fr(QM, 2)} + ${fr(m.Qf, 2)} = ${fr(m.Q, 2)} kvar`;
+    $('e5').innerHTML = `${sym('S')} = √(${sym('P')}² + ${sym('Q')}²) → √(${fr(m.P, 2)}² + ${fr(m.Q, 2)}²) = ${fr(m.S, 2)} kVA`;
+    $('e6').innerHTML = `cos ϕ = ${sym('P')} / ${sym('S')} → ${fr(m.P, 2)} / ${fr(m.S, 2)} = ${fr(m.pf, 3)}`;
+    $('e7').innerHTML = `${sym('I')} = ${sym('S')} × 1 000 / (√3 × ${sym('U')}) → ${fr(m.S, 2)} × 1 000 / (1,732 × ${fr(U, 0)}) = ${fr(m.I, di)} A`;
+    // Banc fixe de compensation au bornier, pour PF 0,90 : Qc = P (tan phi1 - tan phi2) = Q - 0,48 P
+    const TAN90 = 0.48, qc = full.Q - TAN90 * full.P;
+    if (qc > 0) {
+      // Tension de plaque du condensateur : la tension normalisée du réseau, juste au-dessus de celle du moteur
+      const UCAP = [208, 240, 480, 600];
+      let uc = U; for (const v of UCAP) { if (v >= U) { uc = v; break; } }
+      const der = (U / uc) * (U / uc);
+      // Valeurs du catalogue (Eaton, guide SA02607001E, tableau 7)
+      const NORM = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40,
+                    45, 50, 60, 75, 80, 90, 100, 120, 125, 150, 180, 200, 240, 250, 300, 360, 400];
+      const qp = qc / der;
+      let qup = NORM[NORM.length - 1];
+      for (const v of NORM) { if (v >= qp) { qup = v; break; } }
+      // Plafond du Code (CSA C22.1:24, regle 26-218 2) a)) : le banc ne doit pas depasser la puissance reactive a vide
+      const qmax = r.q0 / der;
+      let qn = qup, down = false, none = false;
+      if (qup > qmax) {
+        let best = null;
+        for (const v of NORM) { if (v <= qmax) best = v; else break; }
+        if (best === null) none = true; else { qn = best; down = true; }
+      }
+      const qa = qn * der;
+      const qr = full.Q - qa, sr = Math.hypot(full.P, qr), ir = sr * 1000 / (Math.sqrt(3) * U);
+      $('e8').innerHTML =
+        `<b>Fixed bank at the motor terminals, to bring the motor to ${sym('PF')} 0.90</b> (sized at full load)` +
+        `<div>${sym('Q', 'c')} = ${sym('Q')} − 0.48 × ${sym('P')} → ${fr(full.Q, 2)} − 0.48 × ${fr(full.P, 2)} = ${fr(qc, 2)} kvar</div>` +
+        `<div>nameplate kvar = ${sym('Q', 'c')} / (${fr(U, 0)} / ${fr(uc, 0)})² → ${fr(qc, 2)} / ${fr(der, 4)} = ${fr(qp, 2)} kvar</div>`;
+      if (none) {
+        $('e8').innerHTML += `<div class="w" style="white-space:normal;margin-top:4px">No catalogue value respects the ceiling of
+          ${fr(r.q0, 2)} kvar: on this motor, the Code does not allow a bank at the motor terminals (Rule 26-218 2) a)) [18].
+          Compensation is then done upstream, on the line side of the starter [17].</div>`;
+      } else {
+        $('e8').innerHTML +=
+          `<div>${down ? 'catalogue value retained' : 'next catalogue value up'} → <b>${fr(qn, 1)} kvar</b>, that is ${fr(qn, 1)} × ${fr(der, 4)} = ${fr(qa, 2)} kvar at the motor terminals</div>` +
+          `<div>the motor goes to ${sym('PF')} ${fr(full.P / sr, 3)} and its full-load current, from ${fr(full.I, di)} to ${fr(ir, di)} A</div>`;
+        if (down) {
+          $('e8').innerHTML += `<div class="w" style="white-space:normal;margin-top:4px">The next catalogue value up, ${fr(qup, 1)} kvar,
+            would give ${fr(qup * der, 2)} kvar at the motor terminals, more than the ${fr(r.q0, 2)} kvar it draws at no load:
+            Rule 26-218 2) a) of the Code does not permit it [18]. The bank retained is therefore the value below, ${fr(qn, 1)} kvar,
+            and the power factor stays a little under the target. It is only under this ceiling that the motor cannot
+            excite itself on its capacitor once the starter is open.</div>`;
+        }
+      }
+      $('e8').innerHTML +=
+        `<div class="note" style="white-space:normal;margin-top:4px">The 0.48 is tan(arccos 0.90): ${sym('Q')} is ${sym('P')} × tan ϕ,
+         so that ${sym('Q', 'c')} = ${sym('P')} × (tan ϕ − tan ϕ target). A capacitor gives its kvar only at the voltage marked
+         on its own nameplate, and these kvar vary as the square of the voltage [17]: on a ${fr(uc, 0)} V system it is marked
+         ${fr(uc, 0)} V, and at ${fr(U, 0)} V it returns only ${fr(der, 4)} of them. The value taken from the catalogue is therefore the next one
+         up, never the nearest — but the ceiling of the Code comes before the target.</div>`;
+    }
+    $('pk').textContent = fr(m.Pm, dk) + ' kW';
+    $('ph').textContent = fr(m.hp, dh) + ' HP';
+    $('nb').textContent = fr(m.n, 0) + ' rpm';
+    $('tb').textContent = fr(m.T, dt) + ' N·m';
+    $('eb').textContent = m.Pm > 0 ? fr(m.eta * 100, 1) + '%' : '—';
+    $('m1').innerHTML = `${sym('P', 'mech')} = shaft load × ${sym('P', 'rated')} → ${fr(x, 2)} × ${PN.toLocaleString('en-CA', { maximumFractionDigits: 3 })} = ${fr(m.Pm, dk)} kW`;
+    $('m2').innerHTML = `${sym('P')} (HP) = ${sym('P', 'mech')} / 0.746 → ${fr(m.Pm, dk)} / 0.746 = ${fr(m.hp, dh)} HP`;
+    $('m3').innerHTML = `${sym('n', 's')} = 120 × ${sym('f')} / ${sym('p')} → 120 × 60 / ${fr(POLES, 0)} = ${fr(NS, 0)} rpm (${sym('p')} = number of poles)`;
+    $('m4').innerHTML = `${sym('n')} = rotor speed (straight line from ${fr(NS, 0)} to ${fr(NF, 0)} rpm, extended beyond full load) → ${fr(m.n, 0)} rpm`;
+    $('m9').innerHTML = `${sym('n', 'g')} = ${sym('n', 's')} − ${sym('n')} → ${fr(NS, 0)} − ${fr(m.n, 0)} = ${fr(NS - m.n, 0)} rpm`;
+    $('m10').innerHTML = `${sym('s')} = ${sym('n', 'g')} / ${sym('n', 's')} → ${fr(NS - m.n, 1)} / ${fr(NS, 0)} = ${fr((NS - m.n) / NS * 100, 2)}%`;
+    $('m5').innerHTML = `ω = 2π × ${sym('n')} / 60 → 2π × ${fr(m.n, 0)} / 60 = ${fr(m.w, 1)} rad/s`;
+    $('m6').innerHTML = `${sym('T')} = ${sym('P', 'mech')} / ω → ${fr(m.Pm * 1000, 0)} / ${fr(m.w, 1)} = ${fr(m.T, dt)} N·m`;
+    if (TMAX) {
+      const tmx = TMAX * 1.356;
+      $('m11').innerHTML = `margin = ${sym('T', 'max')} / ${sym('T', 'rated')} → ${fr(tmx, 1)} / ${fr(full.T, dt)} = ${fr(tmx / full.T, 2)} (${sym('T', 'max')} = ${fr(TMAX, Number.isInteger(TMAX) ? 0 : 1)} lb-ft × 1.356, read on the data sheet; the margin does not depend on the shaft load)`;
+    } else $('m11').innerHTML = `margin before stall: enter the breakdown torque from the manufacturer data sheet (it is not on the nameplate)`;
+    $('m8').innerHTML = `losses = no-load losses + Joule losses at full load × (shaft load)² → ${fr(PC, 3)} + ${fr(PCU, 3)} × ${fr(x, 2)}² = ${fr(m.pertes, 3)} kW`;
+    $('m7').innerHTML = m.Pm > 0
+      ? `η = ${sym('P', 'mech')} / ${sym('P')} → ${fr(m.Pm, dk)} / ${fr(m.P, dk)} = ${fr(m.eta * 100, 1)}%`
+      : `η = ${sym('P', 'mech')} / ${sym('P')} → at no load, all the power drawn (${fr(m.P, 3)} kW) goes into losses`;
+    drawPlaque();
+    $('arbHP').textContent = fr(m.Pm / HPW, dh) + ' HP';
+    $('LPM').textContent = fr(m.Pm, dk) + ' kW';
+    $('LPE').textContent = fr(m.pertes, 2) + ' kW';
+    $('LP').textContent = fr(m.P, dk) + ' kW';
+    $('LQM').textContent = fr(QM, 2) + ' kvar';
+    $('LQF').textContent = fr(m.Qf, 2) + ' kvar';
+    $('LQ').textContent = fr(m.Q, 2) + ' kvar';
+    drawTri(m, top);
+    dualChart($('g1'), m, x);
+    lecture();
+    const ai = axis(top.I * 1.05), at = axis(Math.max(top.T, TMAX ? TMAX * 1.356 : 0) * 1.05);
+    chart($('g5'), ai.max, ai.step, { f: q => q.I, c: 'var(--i)', lab: v => fr(v, di) + ' A', pts: FICHE && FICHE.map(f => [f[0], f[3]]) }, x, 'A', ai.step < 1 ? 1 : 0);
+    chart($('g3'), 1, 0.2, { f: q => q.pf, c: 'var(--p)', lab: v => 'cos ϕ = ' + fr(v, 3), pts: FICHE && FICHE.map(f => [f[0], f[1]]) }, x, 'cos ϕ', 1);
+    chart($('g4'), 100, 20, { f: q => q.eta * 100, c: 'var(--eta)', lab: v => 'η = ' + fr(v, 1) + '%', pts: FICHE && FICHE.map(f => [f[0], f[2]]) }, x, 'η (%)', 0);
+    chart($('g2'), at.max, at.step, { f: q => q.T, c: 'var(--t)', lab: v => fr(v, dt) + ' N·m', hline: TMAX ? { v: TMAX * 1.356, lab: 'breakdown torque Tmax = ' + fr(TMAX * 1.356, 1) + ' N·m: stall beyond' } : null }, x, 'N·m', 0);
+    $('g2note').textContent = TMAX ? "The simulator does not draw the curve as far as the stall: the dotted line marks the limit, the breakdown torque read on the manufacturer data sheet." : "Enter the breakdown torque from the manufacturer data sheet to see the stall limit.";
+  }
+
+  function load(k) {
+    const p = PRESETS[k];
+    $('hp').value = p.hp; $('u').value = p.u; $('in').value = p.i; $('rpm').value = p.rpm; $('pf').value = p.pf; $('eff').value = p.eff;
+    $('i0').value = p.i0; $('p0').value = p.p0 || ''; $('tmax').value = p.tmax || '';
+    FICHE = p.fiche;
+    { const mm = p.nom.match(/\(([^)]*)\)\s*$/); NOMPLQ = mm ? mm[1] : p.nom; }
+    document.querySelectorAll('#presets button').forEach((b, j) => b.classList.toggle('on', j === k));
+    show();
+  }
+  const pb = $('presets');
+  const TITRES = { 1: 'Motors of the examples of course 4', 2: 'Other verified motors, all 4-pole', 3: 'Your motor' };
+  const rangee = g => { const t = document.createElement('div'); t.className = 'grp'; t.textContent = TITRES[g]; pb.appendChild(t); const d = document.createElement('div'); pb.appendChild(d); return d; };
+  const R = { 1: rangee(1), 2: rangee(2) };
+  PRESETS.forEach((p, k) => { const b = document.createElement('button'); b.textContent = p.nom; b.addEventListener('click', () => load(k)); R[p.groupe].appendChild(b); });
+  const custom = document.createElement('button'); custom.textContent = 'Your motor (clear)'; rangee(3).appendChild(custom);
+  custom.addEventListener('click', () => {
+    ['hp', 'u', 'in', 'rpm', 'pf', 'eff', 'i0', 'p0', 'tmax'].forEach(id => $(id).value = '');
+    FICHE = null; NOMPLQ = '';
+    document.querySelectorAll('#presets button').forEach(b => b.classList.remove('on')); custom.classList.add('on');
+    show();
+  });
+  // Toute modification d'une valeur : on quitte le moteur proposé, la fiche (○) n'est plus affichée
+  ['hp', 'u', 'in', 'rpm', 'pf', 'eff', 'i0', 'p0', 'tmax'].forEach(id => $(id).addEventListener('input', () => {
+    FICHE = null; NOMPLQ = ''; document.querySelectorAll('#presets button').forEach(b => b.classList.remove('on')); show();
+  }));
+  $('x').addEventListener('input', show);
+  document.querySelectorAll('#loads button').forEach(b => b.addEventListener('click', () => { $('x').value = b.dataset.v; show(); }));
+  // Ouverture : un lien du cours peut choisir le moteur et la charge (?moteur=EM2555T-5&charge=100)
+  const qp = new URLSearchParams(location.search), qm = qp.get('moteur'), qc = qp.get('charge');
+  const kq = qm ? PRESETS.findIndex(p => p.nom.toUpperCase().includes(qm.toUpperCase())) : -1;
+  if (qc !== null && isFinite(+qc)) $('x').value = Math.max(0, Math.min(125, Math.round(+qc)));
+  load(kq >= 0 ? kq : 0);
+})();
+</script>
+</body>
+</html>
